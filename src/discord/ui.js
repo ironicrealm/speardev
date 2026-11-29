@@ -303,6 +303,54 @@ function linkEnded(operation, kias, logUrl) {
 	return { embeds: [embed], allowedMentions: { parse: [] } };
 }
 
+// The host's after action report, posted under the PD log when they end the event
+function afterAction(operation, report) {
+	const list = (items, line, empty) => {
+		const lines = [];
+		let length = 0;
+		for (const item of Array.isArray(items) ? items : []) {
+			const text = line(item);
+			if (length + text.length + 20 > 1000) {
+				lines.push("*and more*");
+				break;
+			}
+			lines.push(text);
+			length += text.length + 1;
+		}
+		return lines.join("\n") || empty;
+	};
+	const minutes = Number.isFinite(report.minutes) ? report.minutes : 0;
+	const sheet = [
+		`SECTOR ........ ${plain(report.map || operation?.map || "UNKNOWN", 40).toUpperCase()}`,
+		`DURATION ...... ${duration(minutes * 60)}`,
+		`PEAK .......... ${Number(report.peak) || 0} PROCESSORS`,
+		`DOWNED ........ ${Number(report.downs) || 0}`,
+		`DIFFICULTY .... ${plain(report.difficulty || "NORMAL", 20).toUpperCase()}`,
+	].join("\n");
+	const embed = new EmbedBuilder()
+		.setColor(config.Colors.Concluded)
+		.setAuthor({ name: "SPEARHEAD SQUADRON // AFTER ACTION REPORT" })
+		.setTitle(operation ? `EVENT ${pad2(operation.id)}` : "OPERATION")
+		.setDescription("```\n" + sheet + "\n```")
+		.addFields(
+			{
+				name: "COMMENDED",
+				value: list(report.best, (b) => `**${escapeName(plain(b.name, 40))}** · most ${plain(b.stat, 20).toLowerCase()} (${Number(b.amount) || 0})`, "Nothing tracked."),
+			},
+			{
+				name: "LOSSES",
+				value: list(report.deaths, (d) => `${d.permadeath ? "**KIA**" : "died"} · ${escapeName(plain(d.name, 40))} · ${plain(d.cause || "unknown", 40)}`, "No losses."),
+			},
+			{
+				name: "HANDLER NOTES",
+				value: list(report.notes, (n) => `**${escapeName(plain(n.name, 40))}** · ${plain(n.note, 200)}`, "None."),
+			}
+		)
+		.setFooter({ text: `Handler ${plain(report.host || "Unknown", 40)} · ${FOOTER}` })
+		.setTimestamp((Number(report.ended) || Math.floor(Date.now() / 1000)) * 1000);
+	return { embeds: [embed], allowedMentions: { parse: [] } };
+}
+
 module.exports = {
 	panel,
 	verifyModal,
@@ -317,4 +365,5 @@ module.exports = {
 	alertMessage,
 	linkEnded,
 	tidesHeader,
+	afterAction,
 };

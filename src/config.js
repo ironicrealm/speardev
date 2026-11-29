@@ -12,6 +12,10 @@ module.exports = {
 		PdLogs: "1572121860190109787",
 		Tickets: "1572131367553077258",
 		Memorial: "1572133332899074109",
+		// squads file requisitions here, staff approve them
+		Requisitions: "1576591229997686786",
+		// the front line map and live servers
+		Frontline: "1576591310113214474",
 	},
 
 	// Ticket channels are made in this category
@@ -74,6 +78,24 @@ module.exports = {
 	// Deployment alerts ping this Discord role (by name). null = no ping.
 	AlertPingRole: "Waved",
 
+	// Letters between characters
+	Letters: {
+		MaxLength: 1000,
+		PerDay: 5,
+	},
+
+	// What squads can ask for. The game decides what's in each crate (BotConfig.Requisitions).
+	Requisitions: {
+		Ammunition: "Ammunition",
+		Medical: "Medical supplies",
+		Rations: "Rations",
+		Materials: "Building materials",
+		Repair: "Juggernaut repair",
+	},
+
+	// Live servers drop off the list when they stop checking in (seconds)
+	ServerTimeout: 90,
+
 	// Permadeath timeout in every Discord server the bot is in (seconds)
 	DeathTimeout: 120,
 
@@ -123,5 +145,7 @@ module.exports = {
 		Ban: 0x8a2b2b,
 		Loa: 0x5b7fa6,
 		RollCall: 0x8cd7ff,
+		Frontline: 0x8cd7ff,
+		Letter: 0xc9b48a,
 	},
 };

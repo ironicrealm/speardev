@@ -15,6 +15,11 @@ The Spearhead Discord bot. It handles:
 - **Leave of absence**: `/loa request`, approved or denied by staff. People on leave are skipped by activity checks and the 7-day rule.
 - **Activity checks**: `/activity start` posts a roll call. When it closes, staff confirm who gets moved to Inactive.
 - **7-day rule** (off until you turn it on): a warning DM after 5 days without playing, moved to the Inactive rank after 7.
+- **Nicknames**: everyone's Discord nickname follows their character, "Lore Name [username]", or just their username when they have no character. In every server the bot is in.
+- **`/me`**: your character right now (wounds, unspent points, letters, your last requisition). Only you see it.
+- **Letters**: `/letter` writes to another character. It turns up in their barracks locker at their next deployment, and comes back if they die first.
+- **Requisitions**: `/requisition` asks for ammunition, medical supplies, rations, building materials or a Juggernaut repair. Staff approve or deny; approved ones arrive as a crate at the map's supply drop.
+- **Front line**: a live servers list (staff are never counted) and a map of each sector, sent from the game's staff MAP tab.
 
 ---
 
@@ -180,6 +185,13 @@ The bot also needs the **Moderate Members** permission in every Discord server f
 - They can apply again in a later wave. When accepted, the bot moves them from Inactive back to Waved.
 - The bot's Roblox account needs a group role **above Inactive** that can change ranks.
 - Days and limits are in `src/config.js` under `Activity`.
+
+### 9. Nicknames, letters, requisitions and the front line
+
+- In **every** server the bot is in, give it **Manage Nicknames** and drag its role **above everyone's roles**. Discord never lets bots rename the server owner.
+- Requisition cards go to `Channels.Requisitions`, the live servers list and maps to `Channels.Frontline` (both in `src/config.js`). Staff roles approve requisitions.
+- In each map, tag one part `SupplyDrop` (hangar or barracks). Approved crates appear there. A map without one passes the crate on to the next server that has one.
+- Maps: in game, open the staff **MAP** tab, make sectors with **NEW** (two clicks for the corners), set each one's name and state, then press **SEND**. What the camera sees is what gets drawn.
 
 ### Updating the bot later
 

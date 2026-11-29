@@ -21,6 +21,12 @@ const { Bans } = require("./services/bans");
 const { Loas } = require("./services/loas");
 const { Activity } = require("./services/activity");
 const inactivity = require("./discord/inactivity");
+const { Characters } = require("./services/characters");
+const { Letters } = require("./services/letters");
+const { Requisitions } = require("./services/requisitions");
+const { Maps } = require("./services/maps");
+const { createFrontline } = require("./discord/frontline");
+const { syncNickname } = require("./discord/nicknames");
 
 // Starts the bot.
 
@@ -65,7 +71,12 @@ const ctx = {
 	bans: new Bans(db),
 	loas: new Loas(db),
 	activity: new Activity(db, { warnDays: config.Activity.WarnDays, removeDays: config.Activity.RemoveDays }),
+	characters: new Characters(db),
+	letters: new Letters(db),
+	requisitions: new Requisitions(db),
+	maps: new Maps(db),
 };
+ctx.frontline = createFrontline(ctx);
 
 // When an accepted player gets into the Roblox group
 ctx.groupSync = new GroupSync(applications, roblox, {
@@ -131,6 +142,11 @@ client.once(Events.ClientReady, async () => {
 			.catch((error) => console.warn(`[Bans] ${error.message}`));
 	}
 
+	// the live servers list in the front line channel
+	if (config.Channels.Frontline) {
+		ctx.frontline.start();
+	}
+
 	// Game connection (deaths, alerts, events, last seen)
 	if (!config.Game.Secret) {
 		console.warn("[Game] GAME_SECRET is not set in .env, so the game can't talk to the bot yet");
@@ -154,6 +170,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
 			await command.run(interaction, ctx);
 			return;
 		}
+		if (interaction.isAutocomplete()) {
+			const command = commands.get(interaction.commandName);
+			if (command?.autocomplete) {
+				await command.autocomplete(interaction, ctx);
+			}
+			return;
+		}
 		if (interaction.isButton() || interaction.isModalSubmit()) {
 			const handler = handlerFor(interaction.customId);
 			if (handler) {
@@ -172,7 +195,15 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.on(Events.ChannelCreate, (channel) => bans.onChannelCreate(channel));
-client.on(Events.GuildMemberAdd, (member) => bans.onMemberJoin(ctx, member));
+client.on(Events.GuildMemberAdd, (member) => {
+	bans.onMemberJoin(ctx, member);
+	// their nickname follows their character here too
+	const link = ctx.links.get(member.id);
+	const character = link && ctx.characters.get(link.roblox_id);
+	if (character) {
+		syncNickname(client, member.id, character).catch(() => {});
+	}
+});
 
 process.on("unhandledRejection", (error) => console.error("[Unhandled]", error));
 

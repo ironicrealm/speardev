@@ -3,7 +3,8 @@ const crypto = require("node:crypto");
 
 // The door the game knocks on. Every request must carry the shared secret.
 // POST /game/<event> with a JSON body. The web server (Caddy/nginx) adds HTTPS in front of this.
-const MAX_BODY = 64 * 1024;
+// (map scans are the biggest thing the game sends)
+const MAX_BODY = 256 * 1024;
 
 function sameSecret(given, expected) {
 	if (typeof given !== "string" || !expected) {

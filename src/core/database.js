@@ -189,6 +189,59 @@ function open(file) {
 			roblox_id INTEGER NOT NULL,
 			PRIMARY KEY (operation_id, roblox_id)
 		);
+
+		CREATE TABLE IF NOT EXISTS characters (
+			roblox_id INTEGER PRIMARY KEY,
+			username TEXT NOT NULL,
+			name TEXT,
+			alive INTEGER NOT NULL DEFAULT 0,
+			squadron TEXT,
+			data TEXT NOT NULL,
+			updated_at INTEGER NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS letters (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			from_roblox INTEGER NOT NULL,
+			from_name TEXT NOT NULL,
+			to_roblox INTEGER NOT NULL,
+			to_name TEXT NOT NULL,
+			body TEXT NOT NULL,
+			status TEXT NOT NULL DEFAULT 'waiting',
+			created_at INTEGER NOT NULL,
+			done_at INTEGER
+		);
+
+		CREATE INDEX IF NOT EXISTS letters_to ON letters (to_roblox, status);
+
+		CREATE TABLE IF NOT EXISTS requisitions (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			roblox_id INTEGER NOT NULL,
+			name TEXT NOT NULL,
+			squadron TEXT,
+			kind TEXT NOT NULL,
+			note TEXT,
+			status TEXT NOT NULL DEFAULT 'pending',
+			reviewer_id TEXT,
+			reason TEXT,
+			message_id TEXT,
+			created_at INTEGER NOT NULL,
+			decided_at INTEGER,
+			delivered_at INTEGER
+		);
+
+		CREATE INDEX IF NOT EXISTS requisitions_status ON requisitions (status);
+
+		CREATE TABLE IF NOT EXISTS maps (
+			place_id INTEGER PRIMARY KEY,
+			name TEXT NOT NULL,
+			scan TEXT,
+			roads TEXT,
+			sectors TEXT,
+			message_id TEXT,
+			updated_at INTEGER NOT NULL
+		);
 	`);
 	// columns added after the first release
 	addColumn(db, "kia", "memorial_message_id TEXT");

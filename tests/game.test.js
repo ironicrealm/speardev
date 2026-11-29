@@ -78,3 +78,36 @@ test("a failing handler returns 500 without crashing", async () => {
 		assert.equal(res.status, 500);
 	});
 });
+
+test("the after action report lists commendations, losses and notes", () => {
+	const ui = require("../src/discord/ui");
+	const { embeds } = ui.afterAction(
+		{ id: 4, map: "Wilderness 1" },
+		{
+			host: "thatguyironic",
+			map: "Wilderness 1",
+			minutes: 42,
+			peak: 18,
+			downs: 7,
+			difficulty: "Veteran",
+			best: [{ stat: "Kills", name: "Shin", amount: 12 }],
+			deaths: [{ name: "Raiden", cause: "Ameise", permadeath: true }],
+			notes: [{ name: "Anju", note: "Held the left flank alone" }],
+		}
+	);
+	const data = embeds[0].toJSON();
+	assert.equal(data.title, "EVENT 04");
+	assert.match(data.description, /00:42:00/);
+	assert.match(data.description, /VETERAN/);
+	const fields = Object.fromEntries(data.fields.map((f) => [f.name, f.value]));
+	assert.match(fields.COMMENDED, /Shin/);
+	assert.match(fields.LOSSES, /KIA.*Raiden.*Ameise/);
+	assert.match(fields["HANDLER NOTES"], /left flank/);
+});
+
+test("an empty report still makes a valid embed", () => {
+	const ui = require("../src/discord/ui");
+	const data = ui.afterAction(null, {}).embeds[0].toJSON();
+	assert.equal(data.title, "OPERATION");
+	assert.ok(data.fields.every((f) => f.value.length > 0));
+});

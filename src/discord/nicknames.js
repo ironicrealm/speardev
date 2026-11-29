@@ -1,0 +1,41 @@
+// Discord nicknames follow the game: "Lore Name [username]" while their character lives,
+// just their Roblox username when they have none. In every server the bot is in.
+
+const MAX = 32;
+
+function nicknameFor(character) {
+	const username = character.username;
+	if (!character.alive || !character.name) {
+		return username.slice(0, MAX);
+	}
+	const tag = ` [${username}]`;
+	const room = MAX - tag.length;
+	if (room < 3) {
+		return username.slice(0, MAX);
+	}
+	const name = character.name.length > room ? character.name.slice(0, room).trimEnd() : character.name;
+	return `${name}${tag}`;
+}
+
+async function syncNickname(client, discordId, character) {
+	const nickname = nicknameFor(character);
+	let changed = 0;
+	for (const guild of client.guilds.cache.values()) {
+		try {
+			// Discord never lets bots rename the server owner
+			if (guild.ownerId === discordId) {
+				continue;
+			}
+			const member = await guild.members.fetch(discordId);
+			if (member.nickname !== nickname) {
+				await member.setNickname(nickname, "Matches their character in game");
+				changed += 1;
+			}
+		} catch {
+			// not in that server, or ranked above the bot
+		}
+	}
+	return changed;
+}
+
+module.exports = { nicknameFor, syncNickname };

@@ -1,10 +1,15 @@
 const config = require("../config");
 const ui = require("./ui");
 const ticketUi = require("./ticketUi");
+const bridgeUi = require("./bridgeUi");
 const { dm, log } = require("./helpers");
+const { syncNickname } = require("./nicknames");
 
 // Turns what happens in the game into Discord posts:
-// deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity.
+// deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity,
+// reports -> the after action report under the PD log,
+// characters -> /me and nicknames, servers -> the live list, map/sectors -> the front line,
+// and back to the game through poll: voided deaths, letters and requisition crates.
 
 function text(value, max) {
 	return typeof value === "string" && value.trim() !== "" ? value.trim().slice(0, max) : null;
@@ -16,6 +21,43 @@ function number(value) {
 
 function idList(value) {
 	return Array.isArray(value) ? value.filter((id) => Number.isInteger(id)).slice(0, 200) : [];
+}
+
+// { "userId": joinedAt } from the game, only for players in the server
+function sessionsOf(value, userIds) {
+	const out = {};
+	if (!value || typeof value !== "object") {
+		return out;
+	}
+	for (const id of userIds) {
+		const joined = number(value[String(id)]);
+		if (joined) {
+			out[id] = joined;
+		}
+	}
+	return out;
+}
+
+const STATES = new Set(["Ours", "Contested", "Legion", "Unknown"]);
+
+function cleanSectors(list) {
+	if (!Array.isArray(list)) {
+		return [];
+	}
+	return list
+		.filter((s) => s && typeof s.Name === "string" && STATES.has(s.State) && [s.X1, s.Z1, s.X2, s.Z2].every((v) => typeof v === "number" && Number.isFinite(v)))
+		.slice(0, 40)
+		.map((s) => ({ Name: s.Name.slice(0, 24), State: s.State, X1: s.X1, Z1: s.Z1, X2: s.X2, Z2: s.Z2 }));
+}
+
+function cleanRoads(list) {
+	if (!Array.isArray(list)) {
+		return [];
+	}
+	return list
+		.slice(0, 100)
+		.map((road) => (Array.isArray(road) ? road.filter((p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === "number" && Number.isFinite(v))).slice(0, 500) : []))
+		.filter((road) => road.length > 1);
 }
 
 function server(body) {
@@ -34,7 +76,7 @@ function server(body) {
 }
 
 function createGameFeed(ctx) {
-	const { client, operations, links, actions, db } = ctx;
+	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline } = ctx;
 	const chains = new Map();
 
 	// Runs updates to the same Discord message one after another, so edits never clash
@@ -149,6 +191,19 @@ function createGameFeed(ctx) {
 		}
 	}
 
+	async function refreshRequisition(req) {
+		if (!req.message_id) {
+			return;
+		}
+		try {
+			const requests = await channel(config.Channels.Requisitions);
+			const message = await requests.messages.fetch(req.message_id);
+			await message.edit(bridgeUi.requisitionCard(req));
+		} catch (error) {
+			console.warn(`[Requisition] ${error.message}`);
+		}
+	}
+
 	async function pingRoleId() {
 		if (!config.AlertPingRole) {
 			return null;
@@ -252,6 +307,20 @@ function createGameFeed(ctx) {
 			return { ended: true, event: operation.id };
 		},
 
+		// The host's after action report, sent just before the event ends
+		async report(body) {
+			const where = server(body);
+			const operation = operations.active(where.jobId);
+			const logs = await channel(config.Channels.PdLogs);
+			const payload = ui.afterAction(operation, body);
+			const message = await logs.send(
+				operation?.log_message_id
+					? { ...payload, reply: { messageReference: operation.log_message_id, failIfNotExists: false } }
+					: payload
+			);
+			return { event: operation?.id ?? null, message: message.id };
+		},
+
 		async seen(body) {
 			const robloxId = number(body.userId);
 			if (!robloxId) {
@@ -269,8 +338,111 @@ function createGameFeed(ctx) {
 
 		// Game servers ask every few seconds: anything to do for my players?
 		async poll(body) {
-			const pending = actions.pendingFor(idList(body.userIds));
-			return { actions: pending.map((a) => ({ id: a.id, userId: a.roblox_id, kind: a.kind, slot: a.slot, since: a.since })) };
+			const userIds = idList(body.userIds);
+			const pending = actions.pendingFor(userIds);
+			// letters only to the character they were written to
+			const mail = [];
+			for (const letter of letters.ready(sessionsOf(body.sessions, userIds))) {
+				const current = characters.get(letter.to_roblox);
+				if (current?.alive && current.name === letter.to_name) {
+					mail.push({ id: letter.id, userId: letter.to_roblox, fromUserId: letter.from_roblox, from: letter.from_name, text: letter.body, at: letter.created_at });
+				}
+			}
+			const supplies = requisitions.ready(userIds, (squadron) => characters.membersOf(squadron));
+			return {
+				actions: pending.map((a) => ({ id: a.id, userId: a.roblox_id, kind: a.kind, slot: a.slot, since: a.since })),
+				letters: mail,
+				supplies: supplies.map((r) => ({ id: r.id, kind: r.kind, userIds: r.present })),
+			};
+		},
+
+		// A letter got to its locker, or a crate to its drop point
+		async delivered(body) {
+			const id = number(body.id);
+			if (!id) {
+				throw new Error("missing id");
+			}
+			if (body.kind === "letter") {
+				const letter = letters.delivered(id);
+				const sender = letter && links.getByRoblox(letter.from_roblox);
+				if (sender) {
+					await dm(client, sender.discord_id, `✉️ Your letter reached **${letter.to_name}**.`);
+				}
+				return { done: Boolean(letter) };
+			}
+			if (body.kind === "supply") {
+				const req = requisitions.delivered(id);
+				if (req) {
+					await refreshRequisition(req);
+					await dm(client, req.discord_id, `📦 Requisition #${req.id} has arrived. Find the crate at the drop point.`);
+				}
+				return { done: Boolean(req) };
+			}
+			throw new Error("unknown kind");
+		},
+
+		// Someone's main character, for /me and their nickname
+		async character(body) {
+			const snapshot = body.character;
+			const robloxId = number(snapshot?.userId);
+			if (!robloxId || typeof snapshot.username !== "string") {
+				throw new Error("missing character");
+			}
+			const clean = {
+				...snapshot,
+				userId: robloxId,
+				username: snapshot.username.slice(0, 20),
+				name: text(snapshot.name, 60),
+				squadron: text(snapshot.squadron, 40),
+				alive: snapshot.alive === true && Boolean(text(snapshot.name, 60)),
+			};
+			const { before, after } = characters.save(clean);
+			// the character they were written to is gone: letters come back
+			if (before?.alive && before.name && (!after.alive || after.name !== before.name)) {
+				for (const letter of letters.returnAll(robloxId, before.name)) {
+					const sender = links.getByRoblox(letter.from_roblox);
+					if (sender) {
+						await dm(client, sender.discord_id, `✉️ Your letter to **${letter.to_name}** couldn't be delivered.`);
+					}
+				}
+			}
+			const link = links.getByRoblox(robloxId);
+			const renamed = link ? await syncNickname(client, link.discord_id, after) : 0;
+			return { renamed };
+		},
+
+		// This server is up (the live servers list)
+		async server(body) {
+			const where = server(body);
+			await frontline.checkIn(where, body);
+			return {};
+		},
+
+		async "server-end"(body) {
+			const where = server(body);
+			await frontline.close(where.jobId);
+			return {};
+		},
+
+		// A staff member sent the map from the MAP tab
+		async map(body) {
+			const where = server(body);
+			const scan = body.scan;
+			if (!scan || !Number.isInteger(scan.cols) || !Number.isInteger(scan.rows) || typeof scan.grid !== "string") {
+				throw new Error("bad scan");
+			}
+			if (scan.cols * scan.rows > 40000 || scan.cols < 2 || scan.rows < 2) {
+				throw new Error("scan too big");
+			}
+			maps.saveScan(where.placeId, where.map, scan, cleanRoads(body.roads), cleanSectors(body.sectors));
+			return { drawn: await frontline.drawMap(where.placeId) };
+		},
+
+		// Sectors changed in game: redraw over the last scan
+		async sectors(body) {
+			const where = server(body);
+			maps.saveSectors(where.placeId, where.map, cleanSectors(body.sectors));
+			return { drawn: await frontline.drawMap(where.placeId) };
 		},
 
 		// Game reports an action as done
