@@ -135,11 +135,9 @@ function meCard(character, extra) {
 
 // the front line
 
-// the live servers board (an image drawn like the HUD)
+// the live servers board: just the image, no embed around it
 function serversCard(png) {
-	const file = "live-servers.png";
-	const embed = new EmbedBuilder().setColor(config.Colors.Frontline).setImage(`attachment://${file}`).setTimestamp(new Date());
-	return { embeds: [embed], files: [new AttachmentBuilder(png, { name: file })], attachments: [] };
+	return { embeds: [], files: [new AttachmentBuilder(png, { name: "live-servers.png" })], attachments: [] };
 }
 
 const STATE_ORDER = ["Ours", "Contested", "Legion", "Unknown"];
