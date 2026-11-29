@@ -135,34 +135,11 @@ function meCard(character, extra) {
 
 // the front line
 
-function hourText(hour) {
-	if (typeof hour !== "number") {
-		return null;
-	}
-	const h = Math.floor(hour);
-	const m = Math.floor((hour - h) * 60);
-	return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
-
-function serversCard(servers, operationFor) {
-	const embed = new EmbedBuilder().setColor(config.Colors.Frontline).setTitle("Live servers").setTimestamp(new Date());
-	if (servers.length === 0) {
-		embed.setDescription("No servers are running.");
-		return { embeds: [embed] };
-	}
-	for (const s of servers.slice(0, 25)) {
-		const lines = [`**${s.players ?? 0}${s.maxPlayers ? ` / ${s.maxPlayers}` : ""}** deployed`];
-		const sky = [s.weather ? title(String(s.weather)) : null, hourText(s.hour)].filter(Boolean).join(" / ");
-		if (sky) {
-			lines.push(sky);
-		}
-		const operation = operationFor(s.jobId);
-		if (operation?.header) {
-			lines.push(`Operation: ${clip(operation.header, 80)}`);
-		}
-		embed.addFields({ name: clip(s.map, 100), value: lines.join("\n"), inline: true });
-	}
-	return { embeds: [embed] };
+// the live servers board (an image drawn like the HUD)
+function serversCard(png) {
+	const file = "live-servers.png";
+	const embed = new EmbedBuilder().setColor(config.Colors.Frontline).setImage(`attachment://${file}`).setTimestamp(new Date());
+	return { embeds: [embed], files: [new AttachmentBuilder(png, { name: file })], attachments: [] };
 }
 
 const STATE_ORDER = ["Ours", "Contested", "Legion", "Unknown"];

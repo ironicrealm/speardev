@@ -71,7 +71,8 @@ function createServer({ secret, handlers, log = console }) {
 			reply(200, { ok: true, ...(result || {}) });
 		} catch (error) {
 			log.error(`[Game] ${match[1]} failed:`, error);
-			reply(500, { ok: false });
+			// the game shows this in its output, so problems can be seen from Studio
+			reply(500, { ok: false, error: String(error?.message ?? error).slice(0, 200) });
 		}
 	});
 }

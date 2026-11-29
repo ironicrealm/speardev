@@ -1,6 +1,7 @@
 const config = require("../config");
 const ui = require("./bridgeUi");
 const { render } = require("../render/map");
+const board = require("../render/servers");
 
 // The front line channel: a live servers message and one map per sector.
 // Servers check in every 30 seconds; ones that stop are dropped.
@@ -10,6 +11,7 @@ function createFrontline(ctx) {
 	const servers = new Map();
 	let refreshing = Promise.resolve();
 	let queued = false;
+	let lastBoard = null;
 
 	function setting(key) {
 		return db.prepare("SELECT value FROM settings WHERE key = ?").get(key)?.value ?? null;
@@ -26,13 +28,20 @@ function createFrontline(ctx) {
 	// edits the one live servers message (or posts it the first time)
 	async function writeServers() {
 		const list = [...servers.values()].sort((a, b) => a.map.localeCompare(b.map));
-		const payload = ui.serversCard(list, (jobId) => operations.active(jobId));
+		const rows = list.map((s) => board.rowOf(s, operations.active(s.jobId)));
+		// nothing you'd see changed: leave the message alone
+		const signature = JSON.stringify(rows);
+		if (signature === lastBoard) {
+			return;
+		}
+		const payload = ui.serversCard(board.render(rows));
 		const frontline = await channel();
 		const id = setting("frontline_servers");
 		if (id) {
 			try {
 				const message = await frontline.messages.fetch(id);
 				await message.edit(payload);
+				lastBoard = signature;
 				return;
 			} catch {
 				// deleted: post a new one
@@ -40,6 +49,7 @@ function createFrontline(ctx) {
 		}
 		const message = await frontline.send(payload);
 		setSetting("frontline_servers", message.id);
+		lastBoard = signature;
 	}
 
 	// many servers checking in at once only edit the message once
