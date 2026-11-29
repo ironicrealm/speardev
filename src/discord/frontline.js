@@ -87,7 +87,7 @@ function createFrontline(ctx) {
 		if (!map?.scan) {
 			return false;
 		}
-		const payload = ui.mapCard(map, render(map));
+		const payload = ui.mapCard(render({ ...map, name: map.name, updatedAt: map.updated_at }));
 		const frontline = await channel();
 		if (map.message_id) {
 			try {

@@ -140,23 +140,9 @@ function serversCard(png) {
 	return { embeds: [], files: [new AttachmentBuilder(png, { name: "live-servers.png" })], attachments: [] };
 }
 
-const STATE_ORDER = ["Ours", "Contested", "Legion", "Unknown"];
-const STATE_LABELS = { Ours: "Held", Contested: "Contested", Legion: "Legion", Unknown: "Unknown" };
-
-function mapCard(map, png) {
-	const file = `frontline-${map.place_id}.png`;
-	const embed = new EmbedBuilder().setColor(config.Colors.Frontline).setTitle(clip(map.name, 200)).setImage(`attachment://${file}`).setTimestamp(new Date(map.updated_at * 1000));
-	const lines = [];
-	for (const state of STATE_ORDER) {
-		const names = map.sectors.filter((s) => s.State === state).map((s) => title(String(s.Name).toLowerCase()));
-		if (names.length) {
-			lines.push(`**${STATE_LABELS[state]}** / ${clip(names.join(", "), 300)}`);
-		}
-	}
-	if (lines.length) {
-		embed.setDescription(lines.join("\n"));
-	}
-	return { embeds: [embed], files: [new AttachmentBuilder(png, { name: file })], attachments: [] };
+// a map: just the image (its name and key are drawn into it)
+function mapCard(png) {
+	return { embeds: [], files: [new AttachmentBuilder(png, { name: "front-line.png" })], attachments: [] };
 }
 
 module.exports = { letterModal, requisitionCard, denyModal, meCard, serversCard, mapCard };
