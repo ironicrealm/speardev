@@ -7,6 +7,14 @@ const { applyRoles } = require("../discord/roleUpdate");
 // /update everyone:True    (staff) checks every linked member against the group
 let sweeping = false;
 
+// Roblox caps how many members a role with early/tester access can hold
+function whyBlocked(error) {
+	if (String(error?.message).includes("EarlyTesterRoleMemberLimitExceeded")) {
+		return "⚠️ Roblox won't let them into the group: the Waved role is full (Roblox's limit for roles with early tester access).";
+	}
+	return `⚠️ Couldn't let them into the group: ${error?.message}`;
+}
+
 function describe(result) {
 	const parts = [];
 	if (result.added.length) parts.push(`added **${result.added.join(", ")}**`);
@@ -22,7 +30,10 @@ async function updateOne(interaction, ctx, user) {
 		await interaction.editReply("They're not in this server.");
 		return;
 	}
-	await ctx.roleSync.catchUp(user.id).catch(() => null);
+	let blocked = null;
+	await ctx.roleSync.catchUp(user.id).catch((error) => {
+		blocked = whyBlocked(error);
+	});
 	let want;
 	try {
 		want = await ctx.roleSync.check(user.id);
@@ -37,7 +48,7 @@ async function updateOne(interaction, ctx, user) {
 	const result = await applyRoles(interaction.guild, member, want, { staff: isStaff(member) });
 	const rank = want.rank ? `Group rank: **${want.rank}**` : "Not in the group";
 	await interaction.editReply({
-		content: `${self ? "" : `<@${user.id}> (${want.robloxName}): `}${rank}. ${describe(result)}.`,
+		content: `${self ? "" : `<@${user.id}> (${want.robloxName}): `}${rank}. ${describe(result)}.${blocked ? `\n${blocked}` : ""}`,
 		allowedMentions: { parse: [] },
 	});
 }
@@ -51,6 +62,8 @@ async function updateEveryone(interaction, ctx) {
 	try {
 		// let in anyone accepted whose join request is waiting, then read the whole group once
 		await ctx.groupSync.runOnce();
+		// accepted players Roblox still wouldn't let in
+		const stuck = ctx.applications.waitingForGroup();
 		const members = await ctx.roblox.listMembers();
 		const guildMembers = await interaction.guild.members.fetch();
 		const tally = { added: [], removed: [], failed: [], checked: 0, notHere: 0 };
@@ -74,6 +87,9 @@ async function updateEveryone(interaction, ctx) {
 			tally.removed.length ? `Taken: ${list(tally.removed)}` : null,
 			tally.failed.length ? `Couldn't change: ${list(tally.failed)}` : null,
 			tally.notHere ? `${tally.notHere} linked accounts aren't in this server.` : null,
+			stuck.length
+				? `⚠️ ${stuck.length} accepted players still can't get into the group (${list(stuck.map((app) => app.roblox_name))}). If the bot's error log says EarlyTesterRoleMemberLimitExceeded, the Waved role is full on Roblox's side.`
+				: null,
 		].filter(Boolean);
 		await interaction.editReply({ content: lines.join("\n").slice(0, 1990), allowedMentions: { parse: [] } });
 		await log(interaction.client, `🔄 <@${interaction.user.id}> ran /update for everyone: ${tally.added.length} given, ${tally.removed.length} taken`);
