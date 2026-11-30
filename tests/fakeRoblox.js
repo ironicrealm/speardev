@@ -40,6 +40,9 @@ function fakeRoblox() {
 		async getMembership(userId) {
 			return state.members.get(userId) ?? null;
 		},
+		async listMembers() {
+			return new Map(state.members);
+		},
 		async listRoles() {
 			return state.roles;
 		},

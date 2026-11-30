@@ -9,6 +9,7 @@ const { Links } = require("./services/links");
 const { Waves } = require("./services/waves");
 const { Applications } = require("./services/applications");
 const { GroupSync } = require("./services/groupSync");
+const { RoleSync } = require("./services/roleSync");
 const { Operations } = require("./services/operations");
 const { Tickets } = require("./services/tickets");
 const { Actions } = require("./services/actions");
@@ -79,6 +80,16 @@ ctx.groupSync = new GroupSync(applications, roblox, {
 		await dm(client, app.discord_id, "✅ You're in the Spearhead group. Welcome aboard!");
 		await log(client, `👥 **${app.roblox_name}** (<@${app.discord_id}>) is now in the group`);
 	},
+});
+
+// Matches Discord roles to group ranks (/update)
+ctx.roleSync = new RoleSync({
+	links: ctx.links,
+	applications,
+	roblox,
+	groupSync: ctx.groupSync,
+	wavedRank: config.Group.WavedRank,
+	inactiveRank: config.Group.InactiveRank,
 });
 
 const commands = new Map();

@@ -113,6 +113,22 @@ class RobloxApi {
 		return membership ? { path: membership.path, role: membership.role } : null;
 	}
 
+	// Everyone in the group at once: Roblox user id -> { path, role }. Used to check many people quickly.
+	async listMembers() {
+		const members = new Map();
+		let pageToken = "";
+		do {
+			const query = `memberships?maxPageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+			const data = await this.request(this.groupUrl(query), { cloud: true });
+			for (const membership of data?.groupMemberships ?? []) {
+				const userId = Number(String(membership.user).split("/")[1]);
+				members.set(userId, { path: membership.path, role: membership.role });
+			}
+			pageToken = data?.nextPageToken ?? "";
+		} while (pageToken);
+		return members;
+	}
+
 	async listRoles(fresh = false) {
 		if (this.roles && !fresh) {
 			return this.roles;
