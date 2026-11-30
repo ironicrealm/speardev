@@ -46,6 +46,7 @@ The Spearhead Discord bot. It handles:
 | `/wave status` | Shows the current wave and its numbers |
 | `/whois` | Who a member or Roblox account is linked to, and their application status |
 | `/unlink` | Removes someone's link so they can verify again |
+| `/update` | Anyone: fixes your Verified / Waved roles from your group rank. `/update member:@x` (staff) does it for someone else, `/update everyone:True` (staff) checks every linked member at once |
 
 Applications show up in the review channel with **Accept** and **Deny** buttons. Anyone with the Moderator, Admin or Developer role (or Discord Administrator) can review. Only the first click counts.
 

@@ -24,6 +24,10 @@ class Links {
 		return this.db.prepare("SELECT * FROM links WHERE roblox_id = ?").get(robloxId) ?? null;
 	}
 
+	all() {
+		return this.db.prepare("SELECT * FROM links ORDER BY linked_at").all();
+	}
+
 	makeCode() {
 		const pick = () => WORDS[crypto.randomInt(WORDS.length)];
 		return `${pick()} ${pick()} ${pick()} ${crypto.randomInt(100, 1000)}`;
