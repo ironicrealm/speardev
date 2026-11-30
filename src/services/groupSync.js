@@ -1,10 +1,11 @@
 // Lets accepted players into the Roblox group.
 // If they haven't sent a join request yet, it keeps checking until they do.
 class GroupSync {
-	constructor(applications, roblox, { wavedRank, inactiveRank = null, onJoined = async () => {}, log = console } = {}) {
+	constructor(applications, roblox, { wavedRank, wavedName = null, inactiveRank = null, onJoined = async () => {}, log = console } = {}) {
 		this.applications = applications;
 		this.roblox = roblox;
 		this.wavedRank = wavedRank;
+		this.wavedName = wavedName;
 		this.inactiveRank = inactiveRank;
 		this.onJoined = onJoined;
 		this.log = log;
@@ -23,25 +24,40 @@ class GroupSync {
 			membership = await this.roblox.getMembership(app.roblox_id);
 		}
 		if (membership) {
-			await this.ensureRank(membership);
+			// being in the group is what counts: if Roblox refuses the rank change, they still get let in on Discord
+			await this.ensureRank(membership).catch((error) =>
+				this.log.warn(`[GroupSync] Application #${app.id} (${app.roblox_name}): couldn't set the Waved rank: ${error.message}`)
+			);
 		}
 		this.applications.setGroupStatus(app.id, "joined");
 		await this.onJoined(app);
 		return "joined";
 	}
 
-	// Moves them up to the Waved rank, never down
+	// The Waved role, by name so a different role on the same rank (like Early Tester) is never picked
+	wavedRole(roles) {
+		return (
+			(this.wavedName && roles.find((role) => role.name === this.wavedName)) ||
+			roles.find((role) => role.rank === this.wavedRank)
+		);
+	}
+
+	// Moves them up to the Waved rank, never down. Anyone already in the group on a role we
+	// don't know (like the default member role) is left as they are.
 	async ensureRank(membership) {
 		const roles = await this.roblox.listRoles();
-		const waved = roles.find((role) => role.rank === this.wavedRank);
+		const waved = this.wavedRole(roles);
 		if (!waved) {
 			this.log.warn(`[GroupSync] No group role with rank ${this.wavedRank}`);
 			return;
 		}
 		const current = roles.find((role) => role.path === membership.role);
+		if (!current) {
+			return;
+		}
 		// Inactive sits above Waved, so it's checked by number: returning players move back to Waved
-		const inactive = current && current.rank === this.inactiveRank;
-		if (current && current.rank >= waved.rank && !inactive) {
+		const inactive = current.rank === this.inactiveRank;
+		if (current.rank >= waved.rank && !inactive) {
 			return;
 		}
 		await this.roblox.setRole(membership.path, waved.path);

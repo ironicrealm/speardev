@@ -99,3 +99,39 @@ test("roles get added and taken, but staff keep theirs", async () => {
 	const untouched = await applyRoles(guild, unknown, { verified: false, waved: null });
 	assert.deepEqual([untouched.added, untouched.removed], [[], []]);
 });
+
+test("a full Early Tester role on the same rank doesn't stop anyone getting in", async () => {
+	const { db, roblox, applications } = setup();
+	// Early Tester sits on rank 1 too, listed before Waved; Roblox refuses anyone onto it
+	roblox.state.roles.unshift({ path: "groups/1/roles/9", rank: 1, name: "Early Tester" });
+	const setRole = roblox.setRole;
+	roblox.setRole = async (membershipPath, rolePath) => {
+		if (rolePath === "groups/1/roles/9") throw new Error("Roblox API 400: EarlyTesterRoleMemberLimitExceeded");
+		return setRole(membershipPath, rolePath);
+	};
+	const joined = [];
+	const sync = new GroupSync(applications, roblox, {
+		wavedRank: 1,
+		wavedName: "Waved",
+		inactiveRank: 2,
+		onJoined: async (app) => joined.push(app.roblox_name),
+		log: { warn() {} },
+	});
+	const wave = new Waves(db).open("Wave 1").wave;
+	const app = applications.create({ waveId: wave.id, discordId: "d1", robloxId: 1, robloxName: "Shin", answers: {} });
+	applications.decide(app.id, "accepted", "staff");
+	roblox.state.requests.set(1, "groups/1/join-requests/1");
+
+	assert.equal(await sync.process(applications.get(app.id)), "joined");
+	assert.deepEqual(joined, ["Shin"], "they still get Waved on Discord");
+	assert.equal(roblox.state.calls.some((c) => c[0] === "setRole" && c[2] === "groups/1/roles/9"), false, "never moved onto Early Tester");
+});
+
+test("anyone in the group gets Waved on Discord, even on a role the bot doesn't know", async () => {
+	const { sync, link, member } = setup();
+	link("d1", 1, "Shin");
+	member(1, "groups/1/roles/999");
+	const want = await sync.check("d1");
+	assert.equal(want.waved, true);
+	assert.equal(want.rank, "Member");
+});

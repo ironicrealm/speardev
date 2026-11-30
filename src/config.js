@@ -110,6 +110,8 @@ module.exports = {
 		Id: 99718853,
 		// Rank accepted players should end up on ("Waved")
 		WavedRank: 1,
+		// The group role accepted players go on, found by name (another role can share its rank)
+		WavedName: "Waved",
 		// Rank for players removed for inactivity. It sits above Waved, so it's checked by number.
 		InactiveRank: 2,
 		Link: "https://www.roblox.com/communities/99718853",

@@ -82,6 +82,7 @@ ctx.frontline = createFrontline(ctx);
 // When an accepted player gets into the Roblox group
 ctx.groupSync = new GroupSync(applications, roblox, {
 	wavedRank: config.Group.WavedRank,
+	wavedName: config.Group.WavedName,
 	inactiveRank: config.Group.InactiveRank,
 	async onJoined(app) {
 		const guild = await client.guilds.fetch(config.GuildId).catch(() => null);

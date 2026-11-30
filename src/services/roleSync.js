@@ -31,9 +31,11 @@ class RoleSync {
 			: await this.roblox.getMembership(link.roblox_id);
 		const roles = await this.roblox.listRoles();
 		const role = membership ? roles.find((r) => r.path === membership.role) : null;
-		// Waved and every rank above it, except Inactive (which sits above Waved)
-		const waved = Boolean(role) && role.rank >= this.wavedRank && role.rank !== this.inactiveRank;
-		return { linked: true, robloxName: link.roblox_name, rank: role?.name ?? null, verified: true, waved };
+		// anyone in the group gets Waved on Discord, except Inactive (and anyone below Waved, like guests)
+		const waved =
+			Boolean(membership) && role?.rank !== this.inactiveRank && (role == null || role.rank >= this.wavedRank);
+		const rank = membership ? (role?.name ?? "Member") : null;
+		return { linked: true, robloxName: link.roblox_name, rank, verified: true, waved };
 	}
 }
 
