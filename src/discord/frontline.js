@@ -2,6 +2,7 @@ const config = require("../config");
 const ui = require("./bridgeUi");
 const { render } = require("../render/map");
 const board = require("../render/servers");
+const { cleanPositions } = require("../services/maps");
 
 // The front line channel: a live servers message and one map per sector.
 // Servers check in every 30 seconds; ones that stop are dropped.
@@ -103,8 +104,19 @@ function createFrontline(ctx) {
 		return true;
 	}
 
+	// the map of one server, with a dot for each player in it
+	function whereImage(jobId) {
+		const live = servers.get(jobId);
+		const map = live && maps.get(live.placeId);
+		if (!map?.scan) {
+			return null;
+		}
+		return render({ ...map, name: map.name, updatedAt: Math.floor(live.seen / 1000), markers: live.positions });
+	}
+
 	return {
 		servers,
+		whereImage,
 
 		start() {
 			setInterval(prune, 15 * 1000);
@@ -121,6 +133,7 @@ function createFrontline(ctx) {
 				maxPlayers: where.maxPlayers,
 				weather: typeof body.weather === "string" ? body.weather.slice(0, 30) : null,
 				hour: typeof body.hour === "number" ? body.hour : null,
+				positions: cleanPositions(body.positions),
 				seen: Date.now(),
 			});
 			return refresh();

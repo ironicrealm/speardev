@@ -46,4 +46,15 @@ class Maps {
 	}
 }
 
-module.exports = { Maps };
+// where the players in a server are: [{ name, x, z }] (the game never sends staff)
+function cleanPositions(list) {
+	if (!Array.isArray(list)) {
+		return [];
+	}
+	return list
+		.filter((p) => p && typeof p.name === "string" && [p.x, p.z].every((v) => typeof v === "number" && Number.isFinite(v)))
+		.slice(0, 120)
+		.map((p) => ({ name: p.name.slice(0, 40), x: p.x, z: p.z }));
+}
+
+module.exports = { Maps, cleanPositions };

@@ -2,7 +2,7 @@ const config = require("../config");
 const ui = require("./ui");
 const ticketUi = require("./ticketUi");
 const bridgeUi = require("./bridgeUi");
-const { dm, log } = require("./helpers");
+const { dm, log, logTo } = require("./helpers");
 const { syncNickname } = require("./nicknames");
 
 // Turns what happens in the game into Discord posts:
@@ -76,7 +76,7 @@ function server(body) {
 }
 
 function createGameFeed(ctx) {
-	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline } = ctx;
+	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline, gameCommands } = ctx;
 	const chains = new Map();
 
 	// Runs updates to the same Discord message one after another, so edits never clash
@@ -349,10 +349,13 @@ function createGameFeed(ctx) {
 				}
 			}
 			const supplies = requisitions.ready(userIds, (squadron) => characters.membersOf(squadron));
+			// staff commands sent from Discord with /game
+			const commands = gameCommands ? gameCommands.pendingFor(text(body.jobId, 100)) : [];
 			return {
 				actions: pending.map((a) => ({ id: a.id, userId: a.roblox_id, kind: a.kind, slot: a.slot, since: a.since })),
 				letters: mail,
 				supplies: supplies.map((r) => ({ id: r.id, kind: r.kind, userIds: r.present })),
+				commands: commands.map((c) => ({ id: c.id, kind: c.kind, args: c.args, by: c.staff_name, byId: c.staff_roblox })),
 			};
 		},
 
@@ -443,6 +446,57 @@ function createGameFeed(ctx) {
 			const where = server(body);
 			maps.saveSectors(where.placeId, where.map, cleanSectors(body.sectors));
 			return { drawn: await frontline.drawMap(where.placeId) };
+		},
+
+		// A server ran a /game command
+		async "command-done"(body) {
+			const where = server(body);
+			const id = number(body.id);
+			if (!id) {
+				throw new Error("missing id");
+			}
+			const command = gameCommands.finish(id, where.jobId, body.ok === true, text(body.result, 200));
+			// servers where the player wasn't don't count as a failure
+			if (!command || (body.ok !== true && body.missing === true)) {
+				return {};
+			}
+			const result = text(body.result, 200) ?? (body.ok === true ? "done" : "failed");
+			await logTo(
+				client,
+				[config.Channels.AdminLogs, config.Channels.Log],
+				`${body.ok === true ? "🛰️" : "⚠️"} **${command.staff_name}** (Discord) \`${command.kind}\` in ${where.map}: ${result}`
+			);
+			return {};
+		},
+
+		// A staff command someone ran in game
+		async adminlog(body) {
+			const where = server(body);
+			const by = text(body.by, 40) || "?";
+			const line = text(body.text, 300);
+			if (!line) {
+				throw new Error("missing text");
+			}
+			await logTo(client, [config.Channels.AdminLogs, config.Channels.Log], `🛠️ **${by}** in ${where.map}: \`;${line.replace(/`/g, "'")}\``);
+			return {};
+		},
+
+		// Someone walked into a sector that isn't ours
+		async zone(body) {
+			const where = server(body);
+			const sector = text(body.sector, 40);
+			const state = STATES.has(body.state) ? body.state : null;
+			if (!sector || !state) {
+				throw new Error("missing sector");
+			}
+			const who = text(body.character, 60) || text(body.name, 40) || "Someone";
+			const label = { Contested: "contested", Legion: "Legion", Unknown: "unknown" }[state] ?? state;
+			await logTo(
+				client,
+				[config.Channels.Zones, config.Channels.AdminLogs, config.Channels.Log],
+				`🧭 **${who}** (${text(body.name, 40) ?? "?"}) went into **${sector}** (${label} ground) in ${where.map}`
+			);
+			return {};
 		},
 
 		// Game reports an action as done

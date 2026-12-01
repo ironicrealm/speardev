@@ -52,4 +52,18 @@ async function log(client, content) {
 	}
 }
 
-module.exports = { EPHEMERAL, isStaff, giveRole, dm, log };
+// a line in one of the log channels (the first one that's set)
+async function logTo(client, channelIds, content) {
+	const id = channelIds.find(Boolean);
+	if (!id) {
+		return;
+	}
+	try {
+		const channel = await client.channels.fetch(id);
+		await channel.send({ content, allowedMentions: { parse: [] } });
+	} catch (error) {
+		console.warn(`[Log] ${error.message}`);
+	}
+}
+
+module.exports = { EPHEMERAL, isStaff, giveRole, dm, log, logTo };

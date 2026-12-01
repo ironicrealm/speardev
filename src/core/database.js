@@ -233,6 +233,28 @@ function open(file) {
 
 		CREATE INDEX IF NOT EXISTS requisitions_status ON requisitions (status);
 
+		CREATE TABLE IF NOT EXISTS game_commands (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			kind TEXT NOT NULL,
+			args TEXT NOT NULL,
+			target TEXT NOT NULL,
+			discord_id TEXT NOT NULL,
+			staff_name TEXT NOT NULL,
+			staff_roblox INTEGER,
+			claimed_job TEXT,
+			created_at INTEGER NOT NULL,
+			done_at INTEGER
+		);
+
+		CREATE TABLE IF NOT EXISTS game_command_runs (
+			command_id INTEGER NOT NULL,
+			job_id TEXT NOT NULL,
+			ok INTEGER NOT NULL,
+			result TEXT,
+			at INTEGER NOT NULL,
+			PRIMARY KEY (command_id, job_id)
+		);
+
 		CREATE TABLE IF NOT EXISTS maps (
 			place_id INTEGER PRIMARY KEY,
 			name TEXT NOT NULL,

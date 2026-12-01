@@ -26,6 +26,7 @@ const STATE_COLORS = {
 const BACKGROUND = [12, 18, 24];
 const GRID = [140, 216, 255];
 const LABEL_BACK = [10, 14, 18];
+const MARKER = [140, 246, 186];
 
 function decode(scan) {
 	const bytes = Buffer.from(scan.grid || "", "base64");
@@ -59,7 +60,7 @@ function corner(canvas, x, y, w, h, color) {
 }
 
 // The whole board: a header with the map's name, the map, and a key of the sectors underneath
-function render({ scan, roads = [], sectors = [], name = "", updatedAt = null }, maxWidth = 1100) {
+function render({ scan, roads = [], sectors = [], name = "", updatedAt = null, markers = [] }, maxWidth = 1100) {
 	const { cols, rows } = scan;
 	const scale = Math.max(2, Math.min(8, Math.floor(maxWidth / cols)));
 	const mapW = cols * scale;
@@ -143,6 +144,19 @@ function render({ scan, roads = [], sectors = [], name = "", updatedAt = null },
 		const lw = font.measure(label, textScale);
 		canvas.rect(x0 + 2, y0 + 2, lw + 8, font.HEIGHT * textScale + 6, LABEL_BACK, 0.75);
 		font.draw(canvas, label, x0 + 6, y0 + 5, color, textScale);
+	}
+
+	// players (for /where): a dot and their name
+	for (const marker of markers) {
+		const [mx, my] = toPixel(marker.x, marker.z);
+		if (mx < ox || my < oy || mx > ox + mapW || my > oy + mapH) {
+			continue;
+		}
+		canvas.rect(mx - 4, my - 4, 8, 8, LABEL_BACK, 0.8);
+		canvas.rect(mx - 3, my - 3, 6, 6, MARKER);
+		const label = upper(marker.name, 20);
+		canvas.rect(mx + 6, my - 6, font.measure(label, 1) + 6, font.HEIGHT + 4, LABEL_BACK, 0.7);
+		font.draw(canvas, label, mx + 9, my - 4, MARKER, 1);
 	}
 
 	canvas.outline(ox, oy, mapW, mapH, GRID, 1, 0.4);

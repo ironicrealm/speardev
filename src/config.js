@@ -8,6 +8,10 @@ module.exports = {
 		Apply: process.env.APPLY_CHANNEL_ID,
 		Review: process.env.REVIEW_CHANNEL_ID,
 		Log: process.env.LOG_CHANNEL_ID || null,
+		// staff commands from the game and from /game (falls back to Log)
+		AdminLogs: process.env.ADMIN_LOG_CHANNEL_ID || null,
+		// players walking into sectors that aren't ours (falls back to AdminLogs, then Log)
+		Zones: process.env.ZONE_CHANNEL_ID || null,
 		Alerts: "1572121736072269824",
 		PdLogs: "1572121860190109787",
 		Tickets: "1572131367553077258",
