@@ -13,9 +13,9 @@ class Requisitions {
 	// The one still open for this squadron (or this person, without a squadron)
 	openFor(robloxId, squadron) {
 		if (squadron) {
-			return this.db.prepare("SELECT * FROM requisitions WHERE squadron = ? AND status IN ('pending', 'approved') LIMIT 1").get(squadron) ?? null;
+			return this.db.prepare("SELECT * FROM requisitions WHERE squadron = ? AND status = 'pending' LIMIT 1").get(squadron) ?? null;
 		}
-		return this.db.prepare("SELECT * FROM requisitions WHERE roblox_id = ? AND status IN ('pending', 'approved') LIMIT 1").get(robloxId) ?? null;
+		return this.db.prepare("SELECT * FROM requisitions WHERE roblox_id = ? AND status = 'pending' LIMIT 1").get(robloxId) ?? null;
 	}
 
 	file({ discordId, robloxId, name, squadron, kind, note }) {
@@ -30,10 +30,10 @@ class Requisitions {
 	}
 
 	// null if someone already decided it
-	decide(id, status, reviewerId, reason = null) {
+	decide(id, status, reviewerId, reason = null, items = null) {
 		const result = this.db
-			.prepare("UPDATE requisitions SET status = ?, reviewer_id = ?, reason = ?, decided_at = ? WHERE id = ? AND status = 'pending'")
-			.run(status, reviewerId, reason, now(), id);
+			.prepare("UPDATE requisitions SET status = ?, reviewer_id = ?, reason = ?, items = ?, decided_at = ? WHERE id = ? AND status = 'pending'")
+			.run(status, reviewerId, reason, items, now(), id);
 		return result.changes > 0 ? this.get(id) : null;
 	}
 

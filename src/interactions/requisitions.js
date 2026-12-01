@@ -20,14 +20,27 @@ async function approve(interaction, ctx) {
 	if (await notStaff(interaction)) {
 		return;
 	}
+	const req = ctx.requisitions.get(idOf(interaction));
+	if (!req || req.status !== "pending") {
+		await interaction.reply({ content: "Someone already decided this one.", flags: EPHEMERAL });
+		return;
+	}
+	await interaction.showModal(ui.approveModal(req.id));
+}
+
+async function approveItems(interaction, ctx) {
+	if (await notStaff(interaction)) {
+		return;
+	}
 	await interaction.deferUpdate();
-	const req = ctx.requisitions.decide(idOf(interaction), "approved", interaction.user.id);
+	const items = interaction.fields.getTextInputValue("items")?.trim() || null;
+	const req = ctx.requisitions.decide(idOf(interaction), "approved", interaction.user.id, null, items);
 	if (!req) {
 		await interaction.followUp({ content: "Someone already decided this one.", flags: EPHEMERAL }).catch(() => {});
 		return;
 	}
 	await interaction.editReply(ui.requisitionCard(req));
-	await dm(ctx.client, req.discord_id, `📦 Requisition #${req.id} (${config.Requisitions[req.kind]}) was approved. The crate arrives with your next deployment.`);
+	await dm(ctx.client, req.discord_id, `📦 Requisition #${req.id} (${config.Requisitions[req.kind]}) was approved. The crate drops as soon as you or your squad are in game.`);
 	await log(ctx.client, `📦 <@${interaction.user.id}> approved requisition #${req.id}`);
 }
 
@@ -65,6 +78,7 @@ async function denyReason(interaction, ctx) {
 
 module.exports = {
 	"req:approve": approve,
+	"req:approveitems": approveItems,
 	"req:deny": deny,
 	"req:denyreason": denyReason,
 };

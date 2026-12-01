@@ -35,7 +35,7 @@ function letterModal(toRoblox, toName) {
 
 const STATUS = {
 	pending: { label: "Waiting for approval", color: config.Colors.Pending },
-	approved: { label: "Approved, arrives with the next deployment", color: config.Colors.Accepted },
+	approved: { label: "Approved, drops when they're in game", color: config.Colors.Accepted },
 	delivered: { label: "Delivered", color: config.Colors.Concluded },
 	denied: { label: "Denied", color: config.Colors.Denied },
 };
@@ -57,6 +57,9 @@ function requisitionCard(req) {
 	if (req.status === "denied" && req.reason) {
 		embed.addFields({ name: "Reason", value: clip(req.reason, 500) });
 	}
+	if (req.items && req.status !== "denied") {
+		embed.addFields({ name: "In the crate", value: clip(req.items, 800) });
+	}
 	if (req.reviewer_id && req.status !== "pending") {
 		embed.addFields({ name: "Reviewed by", value: `<@${req.reviewer_id}>`, inline: true });
 	}
@@ -70,6 +73,24 @@ function requisitionCard(req) {
 				]
 			: [];
 	return { embeds: [embed], components, allowedMentions: { parse: [] } };
+}
+
+// what goes in the crate: one item per line with an amount, empty for the usual for that kind
+function approveModal(id) {
+	return new ModalBuilder()
+		.setCustomId(`req:approveitems:${id}`)
+		.setTitle("Approve requisition")
+		.addComponents(
+			new ActionRowBuilder().addComponents(
+				new TextInputBuilder()
+					.setCustomId("items")
+					.setLabel("Items, one per line (empty = the usual)")
+					.setPlaceholder("Ration 10\nBandage 6\nRounds 556 120")
+					.setStyle(TextInputStyle.Paragraph)
+					.setMaxLength(800)
+					.setRequired(false)
+			)
+		);
 }
 
 function denyModal(id) {
@@ -198,4 +219,4 @@ function callsignDenyModal(id) {
 		);
 }
 
-module.exports = { letterModal, requisitionCard, denyModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };
+module.exports = { letterModal, requisitionCard, denyModal, approveModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };

@@ -354,7 +354,7 @@ function createGameFeed(ctx) {
 			return {
 				actions: pending.map((a) => ({ id: a.id, userId: a.roblox_id, kind: a.kind, slot: a.slot, since: a.since, data: a.data ? JSON.parse(a.data) : null })),
 				letters: mail,
-				supplies: supplies.map((r) => ({ id: r.id, kind: r.kind, userIds: r.present })),
+				supplies: supplies.map((r) => ({ id: r.id, kind: r.kind, items: r.items ?? null, userIds: r.present })),
 				commands: commands.map((c) => ({ id: c.id, kind: c.kind, args: c.args, by: c.staff_name, byId: c.staff_roblox })),
 			};
 		},
