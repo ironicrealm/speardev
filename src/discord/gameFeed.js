@@ -76,7 +76,7 @@ function server(body) {
 }
 
 function createGameFeed(ctx) {
-	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline, gameCommands } = ctx;
+	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline, gameCommands, callsigns } = ctx;
 	const chains = new Map();
 
 	// Runs updates to the same Discord message one after another, so edits never clash
@@ -352,7 +352,7 @@ function createGameFeed(ctx) {
 			// staff commands sent from Discord with /game
 			const commands = gameCommands ? gameCommands.pendingFor(text(body.jobId, 100)) : [];
 			return {
-				actions: pending.map((a) => ({ id: a.id, userId: a.roblox_id, kind: a.kind, slot: a.slot, since: a.since })),
+				actions: pending.map((a) => ({ id: a.id, userId: a.roblox_id, kind: a.kind, slot: a.slot, since: a.since, data: a.data ? JSON.parse(a.data) : null })),
 				letters: mail,
 				supplies: supplies.map((r) => ({ id: r.id, kind: r.kind, userIds: r.present })),
 				commands: commands.map((c) => ({ id: c.id, kind: c.kind, args: c.args, by: c.staff_name, byId: c.staff_roblox })),
@@ -446,6 +446,34 @@ function createGameFeed(ctx) {
 			const where = server(body);
 			maps.saveSectors(where.placeId, where.map, cleanSectors(body.sectors));
 			return { drawn: await frontline.drawMap(where.placeId) };
+		},
+
+		// A level 3 player asked for a callsign
+		async callsign(body) {
+			const robloxId = number(body.userId);
+			const callsign = text(body.callsign, 24);
+			if (!robloxId || !callsign) {
+				throw new Error("missing callsign");
+			}
+			if (callsigns.pendingFor(robloxId)) {
+				return { duplicate: true };
+			}
+			const req = callsigns.file({
+				robloxId,
+				username: text(body.name, 40) || String(robloxId),
+				character: text(body.character, 60),
+				squadron: text(body.squadron, 40),
+				level: number(body.level),
+				current: text(body.current, 24),
+				callsign,
+				meaning: text(body.meaning, 500),
+				reason: text(body.reason, 800),
+				origin: text(body.origin, 500),
+			});
+			const where = await channel(config.Channels.Callsigns || config.Channels.Review);
+			const message = await where.send(bridgeUi.callsignCard(req));
+			callsigns.setMessage(req.id, message.id);
+			return { id: req.id };
 		},
 
 		// A server ran a /game command

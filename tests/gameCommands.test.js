@@ -37,3 +37,18 @@ test("player positions are cleaned", () => {
 	assert.deepEqual(cleanPositions([{ name: "Shin", x: 1, z: 2 }, { name: 5 }, null, { name: "Raiden", x: "1", z: 2 }]), [{ name: "Shin", x: 1, z: 2 }]);
 	assert.deepEqual(cleanPositions("nope"), []);
 });
+
+test("a callsign request: one pending at a time, decided once, and the action carries the name", () => {
+	const db = database.open(":memory:");
+	const { Callsigns } = require("../src/services/callsigns");
+	const { Actions } = require("../src/services/actions");
+	const callsigns = new Callsigns(db);
+	const actions = new Actions(db);
+	const req = callsigns.file({ robloxId: 7, username: "shin", character: "Shinei Nouzen", callsign: "Undertaker", meaning: "m", reason: "r" });
+	assert.equal(callsigns.pendingFor(7).id, req.id);
+	assert.equal(callsigns.decide(req.id, "approved", "staff").status, "approved");
+	assert.equal(callsigns.decide(req.id, "denied", "staff"), null, "already decided");
+	assert.equal(callsigns.pendingFor(7), null);
+	actions.queue({ robloxId: 7, kind: "callsign", data: { callsign: "Undertaker" } });
+	assert.deepEqual(JSON.parse(actions.pendingFor([7])[0].data), { callsign: "Undertaker" });
+});

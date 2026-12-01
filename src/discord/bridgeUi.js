@@ -145,4 +145,57 @@ function mapCard(png) {
 	return { embeds: [], files: [new AttachmentBuilder(png, { name: "front-line.png" })], attachments: [] };
 }
 
-module.exports = { letterModal, requisitionCard, denyModal, meCard, serversCard, mapCard };
+// callsign requests
+
+const CALLSIGN_STATUS = {
+	pending: { label: "Waiting for approval", color: config.Colors.Callsign },
+	approved: { label: "Approved", color: config.Colors.Accepted },
+	denied: { label: "Denied", color: config.Colors.Denied },
+};
+
+function callsignCard(req) {
+	const status = CALLSIGN_STATUS[req.status] ?? CALLSIGN_STATUS.pending;
+	const embed = new EmbedBuilder()
+		.setColor(status.color)
+		.setTitle(`Callsign request #${req.id} / ${clip(String(req.callsign).toUpperCase(), 40)}`)
+		.addFields(
+			{ name: "Character", value: `${clip(req.character, 60)} (${clip(req.username, 30)})`, inline: true },
+			{ name: "Squadron", value: clip(req.squadron ?? "None", 40), inline: true },
+			{ name: "Level", value: String(req.level ?? "?"), inline: true },
+			{ name: "Current callsign", value: clip(req.current || "None", 40), inline: true },
+			{ name: "What it means", value: clip(req.meaning, 500) },
+			{ name: "Why this one", value: clip(req.reason, 800) },
+			{ name: "Where it came from", value: clip(req.origin, 500) },
+			{ name: "Status", value: status.label }
+		)
+		.setTimestamp(new Date(req.created_at * 1000));
+	if (req.status === "denied" && req.note) {
+		embed.addFields({ name: "Reason", value: clip(req.note, 500) });
+	}
+	if (req.reviewer_id && req.status !== "pending") {
+		embed.addFields({ name: "Reviewed by", value: `<@${req.reviewer_id}>`, inline: true });
+	}
+	const components =
+		req.status === "pending"
+			? [
+					new ActionRowBuilder().addComponents(
+						new ButtonBuilder().setCustomId(`callsign:approve:${req.id}`).setLabel("Approve").setStyle(ButtonStyle.Success),
+						new ButtonBuilder().setCustomId(`callsign:deny:${req.id}`).setLabel("Deny").setStyle(ButtonStyle.Danger)
+					),
+				]
+			: [];
+	return { embeds: [embed], components, allowedMentions: { parse: [] } };
+}
+
+function callsignDenyModal(id) {
+	return new ModalBuilder()
+		.setCustomId(`callsign:denyreason:${id}`)
+		.setTitle("Deny callsign")
+		.addComponents(
+			new ActionRowBuilder().addComponents(
+				new TextInputBuilder().setCustomId("reason").setLabel("Reason (they'll see it in game)").setStyle(TextInputStyle.Paragraph).setMaxLength(300).setRequired(false)
+			)
+		);
+}
+
+module.exports = { letterModal, requisitionCard, denyModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };

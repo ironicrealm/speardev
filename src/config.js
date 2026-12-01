@@ -12,6 +12,8 @@ module.exports = {
 		AdminLogs: process.env.ADMIN_LOG_CHANNEL_ID || null,
 		// players walking into sectors that aren't ours (falls back to AdminLogs, then Log)
 		Zones: process.env.ZONE_CHANNEL_ID || null,
+		// callsign requests from level 3 players (falls back to the review channel)
+		Callsigns: process.env.CALLSIGN_CHANNEL_ID || null,
 		Alerts: "1572121736072269824",
 		PdLogs: "1572121860190109787",
 		Tickets: "1572131367553077258",
@@ -153,5 +155,6 @@ module.exports = {
 		RollCall: 0x8cd7ff,
 		Frontline: 0x8cd7ff,
 		Letter: 0xc9b48a,
+		Callsign: 0x8cd7ff,
 	},
 };

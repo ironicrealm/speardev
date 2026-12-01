@@ -233,6 +233,26 @@ function open(file) {
 
 		CREATE INDEX IF NOT EXISTS requisitions_status ON requisitions (status);
 
+		CREATE TABLE IF NOT EXISTS callsign_requests (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			roblox_id INTEGER NOT NULL,
+			username TEXT NOT NULL,
+			character TEXT,
+			squadron TEXT,
+			level INTEGER,
+			current TEXT,
+			callsign TEXT NOT NULL,
+			meaning TEXT,
+			reason TEXT,
+			origin TEXT,
+			status TEXT NOT NULL DEFAULT 'pending',
+			reviewer_id TEXT,
+			note TEXT,
+			message_id TEXT,
+			created_at INTEGER NOT NULL,
+			decided_at INTEGER
+		);
+
 		CREATE TABLE IF NOT EXISTS game_commands (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			kind TEXT NOT NULL,
@@ -267,6 +287,7 @@ function open(file) {
 	`);
 	// columns added after the first release
 	addColumn(db, "kia", "memorial_message_id TEXT");
+	addColumn(db, "actions", "data TEXT");
 	return db;
 }
 

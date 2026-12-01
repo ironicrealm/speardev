@@ -27,6 +27,7 @@ const { Letters } = require("./services/letters");
 const { Requisitions } = require("./services/requisitions");
 const { Maps } = require("./services/maps");
 const { GameCommands } = require("./services/gameCommands");
+const { Callsigns } = require("./services/callsigns");
 const { createFrontline } = require("./discord/frontline");
 const { syncNickname } = require("./discord/nicknames");
 
@@ -78,6 +79,7 @@ const ctx = {
 	requisitions: new Requisitions(db),
 	maps: new Maps(db),
 	gameCommands: new GameCommands(db),
+	callsigns: new Callsigns(db),
 };
 ctx.frontline = createFrontline(ctx);
 

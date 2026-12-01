@@ -8,10 +8,10 @@ class Actions {
 	}
 
 	// since: when the death happened, so the game never restores an older backup
-	queue({ robloxId, kind, slot = null, since = null, ticketId = null }) {
+	queue({ robloxId, kind, slot = null, since = null, ticketId = null, data = null }) {
 		const result = this.db
-			.prepare("INSERT INTO actions (roblox_id, kind, slot, since, ticket_id, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-			.run(robloxId, kind, slot, since, ticketId, now());
+			.prepare("INSERT INTO actions (roblox_id, kind, slot, since, ticket_id, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+			.run(robloxId, kind, slot, since, ticketId, data ? JSON.stringify(data) : null, now());
 		return this.get(result.lastInsertRowid);
 	}
 
