@@ -5,12 +5,7 @@ const config = require("../config");
 // (what's in Fido's carts, fridges, crates and the rest), with a take / add log that cleans itself up.
 
 const RANK_ORDER = { Captain: 0, "Vice-Captain": 1 };
-const WIDTH = 30;
-
-function pad(text, width) {
-	const value = String(text ?? "");
-	return value.length >= width ? `${value.slice(0, width - 1)}…` : value.padEnd(width);
-}
+const SQUAD_COLORS = { Bayonet: 0x5aa0ff, Scale: 0xffd250 };
 
 // ---------------------------------------------------------------- roster
 
@@ -46,23 +41,52 @@ function rosterRows(characters, squadron, now, kiaHours) {
 	return rows;
 }
 
+// one member: name with their callsign beside it, rank / level / username in small text under
+function rosterLine(row, index) {
+	const callsign = row.callsign ? ` \`${row.callsign}\`` : "";
+	if (row.kia) {
+		return `${index}. ~~${row.name}~~ \`KIA\`\n-# ${row.username}`;
+	}
+	const details = [row.rank, `Lv ${row.level}`, row.username].filter(Boolean).join("  /  ");
+	return `**${index}. ${row.name}**${callsign}\n-# ${details}`;
+}
+
 function rosterEmbed(squadron, rows) {
-	const lines = rows.map((row, i) => {
-		const left = pad(`${i + 1}. ${row.name} [${row.username}]`, WIDTH + 14);
-		const right = row.kia ? "KIA" : [row.rank, `Lv ${row.level}`, row.callsign].filter(Boolean).join(" / ");
-		return `${left} ${right}`;
-	});
+	const lines = rows.map((row, i) => rosterLine(row, i + 1));
+	let description = "";
+	for (const line of lines) {
+		if (description.length + line.length + 2 > 3900) {
+			description += `\n-# and ${lines.length - lines.indexOf(line)} more`;
+			break;
+		}
+		description += (description ? "\n\n" : "") + line;
+	}
 	const alive = rows.filter((r) => !r.kia).length;
+	const fallen = rows.length - alive;
 	return {
 		title: `${squadron.toUpperCase()} SQUADRON`,
-		description: lines.length > 0 ? `\`\`\`\n${lines.join("\n").slice(0, 3900)}\n\`\`\`` : "*Nobody yet.*",
-		color: config.Colors.Main,
-		footer: { text: `${alive} active` },
+		description: description || "-# Nobody yet.",
+		color: SQUAD_COLORS[squadron] ?? config.Colors.Main,
+		footer: { text: fallen > 0 ? `${alive} active  /  ${fallen} fallen` : `${alive} active` },
 		timestamp: new Date().toISOString(),
 	};
 }
 
 // ---------------------------------------------------------------- storage
+
+// each storage is its own column: item on the left, amount in bold
+function storageField(storage) {
+	const lines = storage.items.map(([item, count]) => `${item}  **${count}**`);
+	let value = "";
+	for (const line of lines) {
+		if (value.length + line.length + 1 > 1000) {
+			value += "\n-# …";
+			break;
+		}
+		value += (value ? "\n" : "") + line;
+	}
+	return { name: storage.name.slice(0, 256), value, inline: true };
+}
 
 function storageEmbeds(storages) {
 	const groups = new Map();
@@ -79,15 +103,16 @@ function storageEmbeds(storages) {
 	}
 	const embeds = [];
 	for (const [group, list] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-		const fields = list.slice(0, 25).map((storage) => ({
-			name: storage.name.slice(0, 256),
-			value: `\`\`\`\n${storage.items.map(([item, count]) => `${pad(item, 24)} ${count}`).join("\n").slice(0, 1000)}\n\`\`\``,
-			inline: false,
-		}));
-		embeds.push({ title: group.toUpperCase(), fields, color: config.Colors.Main });
+		const total = list.reduce((sum, storage) => sum + storage.items.reduce((n, [, count]) => n + count, 0), 0);
+		embeds.push({
+			title: group.toUpperCase(),
+			fields: list.slice(0, 24).map(storageField),
+			color: config.Colors.Main,
+			footer: { text: `${list.length} ${list.length === 1 ? "place" : "places"}  /  ${total} items` },
+		});
 	}
 	if (embeds.length === 0) {
-		embeds.push({ title: "STORAGE", description: "*Everything's empty.*", color: config.Colors.Main });
+		embeds.push({ title: "STORAGE", description: "-# Everything's empty.", color: config.Colors.Main });
 	}
 	embeds[embeds.length - 1].timestamp = new Date().toISOString();
 	return embeds.slice(0, 10);

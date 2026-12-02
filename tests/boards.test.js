@@ -33,8 +33,8 @@ test("roster: captains first, the fallen marked and dropped after a while", () =
 	assert.deepEqual(rows.map((r) => r.name), ["Shin", "Raiden", "Kaie"]);
 	assert.ok(rows[2].kia);
 	const embed = rosterEmbed("Bayonet", rows);
-	assert.ok(embed.description.includes("1. Shin [s]"));
-	assert.ok(embed.description.includes("UNDERTAKER"));
+	assert.ok(embed.description.includes("**1. Shin** `UNDERTAKER`"));
+	assert.ok(embed.description.includes("-# Captain  /  Lv 3  /  s"));
 	assert.ok(embed.description.includes("KIA"));
 });
 
