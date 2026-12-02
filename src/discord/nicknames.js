@@ -1,20 +1,27 @@
-// Discord nicknames follow the game: "Lore Name [username]" while their character lives,
-// just their Roblox username when they have none. In every server the bot is in.
+// Discord nicknames follow the game: "B | Lore Name [username]" while their character lives
+// (the letter is their squadron), just their Roblox username when they have none.
+// In every server the bot is in, including the squad servers.
 
 const MAX = 32;
+
+function squadLetter(squadron) {
+	return typeof squadron === "string" && squadron.trim() !== "" ? squadron.trim()[0].toUpperCase() : null;
+}
 
 function nicknameFor(character) {
 	const username = character.username;
 	if (!character.alive || !character.name) {
 		return username.slice(0, MAX);
 	}
+	const letter = squadLetter(character.squadron ?? character.data?.squadron);
+	const prefix = letter ? `${letter} | ` : "";
 	const tag = ` [${username}]`;
-	const room = MAX - tag.length;
+	const room = MAX - tag.length - prefix.length;
 	if (room < 3) {
 		return username.slice(0, MAX);
 	}
 	const name = character.name.length > room ? character.name.slice(0, room).trimEnd() : character.name;
-	return `${name}${tag}`;
+	return `${prefix}${name}${tag}`;
 }
 
 async function syncNickname(client, discordId, character) {
@@ -38,4 +45,4 @@ async function syncNickname(client, discordId, character) {
 	return changed;
 }
 
-module.exports = { nicknameFor, syncNickname };
+module.exports = { nicknameFor, squadLetter, syncNickname };

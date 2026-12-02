@@ -4,6 +4,7 @@ const ticketUi = require("./ticketUi");
 const bridgeUi = require("./bridgeUi");
 const { dm, log, logTo } = require("./helpers");
 const { syncNickname } = require("./nicknames");
+const { syncRoles } = require("./autoRoles");
 
 // Turns what happens in the game into Discord posts:
 // deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity,
@@ -76,7 +77,7 @@ function server(body) {
 }
 
 function createGameFeed(ctx) {
-	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline, gameCommands, callsigns } = ctx;
+	const { client, operations, links, actions, db, characters, letters, requisitions, maps, frontline, gameCommands, callsigns, boards } = ctx;
 	const chains = new Map();
 
 	// Runs updates to the same Discord message one after another, so edits never clash
@@ -399,6 +400,15 @@ function createGameFeed(ctx) {
 				squadron: text(snapshot.squadron, 40),
 				alive: snapshot.alive === true && Boolean(text(snapshot.name, 60)),
 			};
+			// the roster keeps the fallen (by their last name) for a while
+			const previous = characters.get(robloxId);
+			if (clean.alive) {
+				clean.lastName = clean.name;
+			} else {
+				clean.lastName = previous?.data?.lastName ?? previous?.name ?? null;
+				clean.diedAt = previous?.alive ? Math.floor(Date.now() / 1000) : (previous?.data?.diedAt ?? null);
+				clean.squadron = clean.squadron ?? previous?.squadron ?? null;
+			}
 			const { before, after } = characters.save(clean);
 			// the character they were written to is gone: letters come back
 			if (before?.alive && before.name && (!after.alive || after.name !== before.name)) {
@@ -411,7 +421,49 @@ function createGameFeed(ctx) {
 			}
 			const link = links.getByRoblox(robloxId);
 			const renamed = link ? await syncNickname(client, link.discord_id, after) : 0;
+			if (link) {
+				await syncRoles(client, link.discord_id, after);
+			}
+			boards?.refreshRoster();
 			return { renamed };
+		},
+
+		// What's in the shared storage right now (the storage sheets)
+		async storage(body) {
+			const list = Array.isArray(body.storages) ? body.storages : [];
+			const clean = [];
+			for (const entry of list.slice(0, 200)) {
+				const key = text(entry?.key, 80);
+				if (!key) {
+					continue;
+				}
+				const items = {};
+				for (const [name, count] of Object.entries(entry.items && typeof entry.items === "object" ? entry.items : {}).slice(0, 100)) {
+					const amount = number(count);
+					if (amount > 0) {
+						items[String(name).slice(0, 40)] = amount;
+					}
+				}
+				clean.push({ key, name: text(entry.name, 60) || key, group: text(entry.group, 40) || "Storage", items });
+			}
+			boards?.setStorage(clean);
+			return { count: clean.length };
+		},
+
+		// Someone took or added something (deleted from the channel after a bit)
+		async "storage-log"(body) {
+			const entries = (Array.isArray(body.entries) ? body.entries : [])
+				.slice(0, 30)
+				.map((e) => ({
+					name: text(e?.name, 60),
+					username: text(e?.username, 20),
+					added: e?.added === true,
+					item: text(e?.item, 40) || "something",
+					count: number(e?.count) || 1,
+					where: text(e?.where, 60) || "storage",
+				}));
+			await boards?.log(entries);
+			return { count: entries.length };
 		},
 
 		// This server is up (the live servers list)

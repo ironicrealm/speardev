@@ -25,6 +25,14 @@ class Characters {
 		return { before, after: this.get(robloxId) };
 	}
 
+	// Everyone, for the roster
+	all() {
+		return this.db
+			.prepare("SELECT * FROM characters")
+			.all()
+			.map((row) => ({ ...row, alive: row.alive === 1, data: JSON.parse(row.data) }));
+	}
+
 	// Living characters whose name starts with (or contains) the text, for autocomplete
 	search(text, limit = 25) {
 		const like = `%${String(text ?? "").replace(/[%_]/g, "")}%`;

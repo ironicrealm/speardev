@@ -30,6 +30,8 @@ const { GameCommands } = require("./services/gameCommands");
 const { Callsigns } = require("./services/callsigns");
 const { createFrontline } = require("./discord/frontline");
 const { syncNickname } = require("./discord/nicknames");
+const { syncRoles } = require("./discord/autoRoles");
+const { createBoards } = require("./discord/boards");
 
 // Starts the bot.
 
@@ -82,6 +84,7 @@ const ctx = {
 	callsigns: new Callsigns(db),
 };
 ctx.frontline = createFrontline(ctx);
+ctx.boards = createBoards(ctx);
 
 // When an accepted player gets into the Roblox group
 ctx.groupSync = new GroupSync(applications, roblox, {
@@ -158,6 +161,9 @@ client.once(Events.ClientReady, async () => {
 			.catch((error) => console.warn(`[Bans] ${error.message}`));
 	}
 
+	// the roster board, straight away
+	ctx.boards.refreshRoster();
+
 	// the live servers list in the front line channel
 	if (config.Channels.Frontline) {
 		ctx.frontline.start();
@@ -218,6 +224,7 @@ client.on(Events.GuildMemberAdd, (member) => {
 	const character = link && ctx.characters.get(link.roblox_id);
 	if (character) {
 		syncNickname(client, member.id, character).catch(() => {});
+		syncRoles(client, member.id, character).catch(() => {});
 	}
 });
 

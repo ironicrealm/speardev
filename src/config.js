@@ -22,6 +22,39 @@ module.exports = {
 		Requisitions: "1576591229997686786",
 		// the front line map and live servers
 		Frontline: "1576591310113214474",
+		// shared storage spreadsheets and the take / add log
+		Storage: "1577664812949962953",
+		// one list per squadron
+		Roster: "1577665558541901824",
+	},
+
+	// Roles that follow each character in game (by id, in whichever server has them)
+	AutoRoles: {
+		Everyone: "1577131663748763789", // Company Personnel
+		Classes: {
+			Rifleman: "1577138417299624079",
+			Medic: "1577138415650996341",
+			Scout: "1577138413579010079",
+			Engineer: "1577138407241683026",
+			Signaller: "1577138404456538255",
+		},
+		Squadrons: {
+			Scale: "1577131616839663729",
+			Bayonet: "1577131619708436501",
+		},
+		SquadRanks: {
+			Captain: "1577195713681559552",
+			"Vice-Captain": "1577195730018377890",
+		},
+	},
+
+	// The roster board and storage sheets
+	Boards: {
+		// the fallen stay on the roster this long (hours)
+		KiaHours: 48,
+		// take / add log messages are deleted after this many seconds
+		LogSeconds: 30,
+		Squadrons: ["Bayonet", "Scale"],
 	},
 
 	// Ticket channels are made in this category
