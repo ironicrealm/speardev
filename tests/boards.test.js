@@ -55,3 +55,9 @@ test("rank roles are left alone when the game didn't send a squad rank", () => {
 	assert.ok(!managedRoles({ alive: true, data: { class: "Scout" } }).has(r.SquadRanks.Captain));
 	assert.ok(managedRoles({ alive: true, data: { squadRank: "" } }).has(r.SquadRanks.Captain));
 });
+
+test("rank command Captain / Vice Captain gives the roles too", () => {
+	const r = config.AutoRoles;
+	assert.ok(rolesFor({ alive: true, data: { rank: "Captain", squadRank: "" } }).has(r.SquadRanks.Captain));
+	assert.ok(rolesFor({ alive: true, data: { rank: "vice captain" } }).has(r.SquadRanks["Vice-Captain"]));
+});

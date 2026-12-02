@@ -4,6 +4,18 @@ const config = require("../config");
 // Vice Captain, and Company Personnel for anyone with a living character. Roles are found by id,
 // so it works in whichever server has them (the main one or a squad server).
 
+// "vice captain", "Vice-Captain", "captain" -> the names used in config
+function normalRank(rank) {
+	const text = String(rank ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
+	if (text === "captain") {
+		return "Captain";
+	}
+	if (text === "vice captain" || text === "vice") {
+		return "Vice-Captain";
+	}
+	return null;
+}
+
 // which roles someone should have, as a set of role ids
 function rolesFor(character) {
 	const want = new Set();
@@ -21,7 +33,8 @@ function rolesFor(character) {
 	if (squadId) {
 		want.add(squadId);
 	}
-	const rankId = roles.SquadRanks[data.squadRank];
+	// squad rank (squadrank command) or their rank (rank command): Captain / Vice Captain
+	const rankId = roles.SquadRanks[normalRank(data.squadRank)] ?? roles.SquadRanks[normalRank(data.rank)];
 	if (rankId) {
 		want.add(rankId);
 	}
@@ -37,7 +50,7 @@ function managedRoles(character) {
 	if (character && "class" in data) {
 		ids.push(...Object.values(roles.Classes));
 	}
-	if (character && "squadRank" in data) {
+	if (character && ("squadRank" in data || "rank" in data)) {
 		ids.push(...Object.values(roles.SquadRanks));
 	}
 	return new Set(ids);
@@ -71,4 +84,4 @@ async function syncRoles(client, discordId, character) {
 	return changed;
 }
 
-module.exports = { rolesFor, managedRoles, syncRoles };
+module.exports = { normalRank, rolesFor, managedRoles, syncRoles };
