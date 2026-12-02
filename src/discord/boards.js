@@ -41,35 +41,39 @@ function rosterRows(characters, squadron, now, kiaHours) {
 	return rows;
 }
 
-// one member: name with their callsign beside it, rank / level / username in small text under
-function rosterLine(row, index) {
-	const callsign = row.callsign ? ` \`${row.callsign}\`` : "";
+// one member as a small box: name on top, callsign and details under it
+function rosterField(row, index) {
 	if (row.kia) {
-		return `${index}. ~~${row.name}~~ \`KIA\`\n-# ${row.username}`;
+		return { name: `${index}. ${row.name}`.slice(0, 256), value: `\`KIA\`\n-# ${row.username}`, inline: true };
 	}
-	const details = [row.rank, `Lv ${row.level}`, row.username].filter(Boolean).join("  /  ");
-	return `**${index}. ${row.name}**${callsign}\n-# ${details}`;
+	const details = [row.rank, `Lv ${row.level}`].filter(Boolean).join("  /  ");
+	const callsign = row.callsign ? `\`${row.callsign}\`\n` : "";
+	return { name: `${index}. ${row.name}`.slice(0, 256), value: `${callsign}-# ${details}\n-# ${row.username}`, inline: true };
 }
 
-function rosterEmbed(squadron, rows) {
-	const lines = rows.map((row, i) => rosterLine(row, i + 1));
-	let description = "";
-	for (const line of lines) {
-		if (description.length + line.length + 2 > 3900) {
-			description += `\n-# and ${lines.length - lines.indexOf(line)} more`;
-			break;
-		}
-		description += (description ? "\n\n" : "") + line;
-	}
+// three boxes a row; a big squadron spills into more embeds
+function rosterEmbeds(squadron, rows) {
 	const alive = rows.filter((r) => !r.kia).length;
 	const fallen = rows.length - alive;
-	return {
-		title: `${squadron.toUpperCase()} SQUADRON`,
-		description: description || "-# Nobody yet.",
-		color: SQUAD_COLORS[squadron] ?? config.Colors.Main,
-		footer: { text: fallen > 0 ? `${alive} active  /  ${fallen} fallen` : `${alive} active` },
-		timestamp: new Date().toISOString(),
-	};
+	const color = SQUAD_COLORS[squadron] ?? config.Colors.Main;
+	const fields = rows.map((row, i) => rosterField(row, i + 1));
+	const embeds = [];
+	for (let i = 0; i < fields.length || embeds.length === 0; i += 24) {
+		embeds.push({ color, fields: fields.slice(i, i + 24) });
+	}
+	embeds[0].title = `${squadron.toUpperCase()} SQUADRON`;
+	if (fields.length === 0) {
+		embeds[0].description = "-# Nobody yet.";
+	}
+	const last = embeds[embeds.length - 1];
+	last.footer = { text: fallen > 0 ? `${alive} active  /  ${fallen} fallen` : `${alive} active` };
+	last.timestamp = new Date().toISOString();
+	return embeds.slice(0, 4);
+}
+
+// (kept for anything that wants a single embed)
+function rosterEmbed(squadron, rows) {
+	return rosterEmbeds(squadron, rows)[0];
 }
 
 // ---------------------------------------------------------------- storage
@@ -191,7 +195,7 @@ function createBoards(ctx) {
 				const now = Math.floor(Date.now() / 1000);
 				for (const squadron of config.Boards.Squadrons) {
 					const rows = rosterRows(all, squadron, now, config.Boards.KiaHours);
-					await write(config.Channels.Roster, `roster_${squadron}`, { content: "", embeds: [rosterEmbed(squadron, rows)] });
+					await write(config.Channels.Roster, `roster_${squadron}`, { content: "", embeds: rosterEmbeds(squadron, rows) });
 				}
 			});
 		}, 3000);
@@ -232,4 +236,4 @@ function createBoards(ctx) {
 	return { refreshRoster, setStorage, log };
 }
 
-module.exports = { createBoards, rosterRows, rosterEmbed, storageEmbeds, logLine };
+module.exports = { createBoards, rosterRows, rosterEmbed, rosterEmbeds, storageEmbeds, logLine };

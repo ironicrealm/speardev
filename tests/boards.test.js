@@ -33,9 +33,10 @@ test("roster: captains first, the fallen marked and dropped after a while", () =
 	assert.deepEqual(rows.map((r) => r.name), ["Shin", "Raiden", "Kaie"]);
 	assert.ok(rows[2].kia);
 	const embed = rosterEmbed("Bayonet", rows);
-	assert.ok(embed.description.includes("**1. Shin** `UNDERTAKER`"));
-	assert.ok(embed.description.includes("-# Captain  /  Lv 3  /  s"));
-	assert.ok(embed.description.includes("KIA"));
+	assert.equal(embed.fields[0].name, "1. Shin");
+	assert.ok(embed.fields[0].value.startsWith("`UNDERTAKER`"));
+	assert.ok(embed.fields[2].value.includes("KIA"));
+	assert.ok(embed.fields.every((f) => f.inline));
 });
 
 test("storage sheets skip empty storage and log lines read naturally", () => {
