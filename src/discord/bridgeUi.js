@@ -51,6 +51,9 @@ function requisitionCard(req) {
 			{ name: "Status", value: status.label }
 		)
 		.setTimestamp(new Date(req.created_at * 1000));
+	if (req.wanted) {
+		embed.addFields({ name: "Asked for", value: clip(req.wanted, 1000) });
+	}
 	if (req.note) {
 		embed.setDescription(clip(req.note, 1000));
 	}
@@ -75,22 +78,49 @@ function requisitionCard(req) {
 	return { embeds: [embed], components, allowedMentions: { parse: [] } };
 }
 
-// what goes in the crate: one item per line with an amount, empty for the usual for that kind
-function approveModal(id) {
+// the player's form: what they want, typed out, and why
+function requisitionModal(kind) {
 	return new ModalBuilder()
-		.setCustomId(`req:approveitems:${id}`)
-		.setTitle("Approve requisition")
+		.setCustomId(`req:submit:${kind}`)
+		.setTitle(`Requisition / ${clip(config.Requisitions[kind] ?? kind, 30)}`)
 		.addComponents(
 			new ActionRowBuilder().addComponents(
 				new TextInputBuilder()
-					.setCustomId("items")
-					.setLabel("Items, one per line (empty = the usual)")
-					.setPlaceholder("Ration 10\nBandage 6\nRounds 556 120")
+					.setCustomId("wanted")
+					.setLabel("What do you need?")
+					.setPlaceholder("10 rations\n6 bandages\n120 rounds of 5.56")
 					.setStyle(TextInputStyle.Paragraph)
 					.setMaxLength(800)
+					.setRequired(true)
+			),
+			new ActionRowBuilder().addComponents(
+				new TextInputBuilder()
+					.setCustomId("note")
+					.setLabel("Why? (optional)")
+					.setStyle(TextInputStyle.Paragraph)
+					.setMaxLength(300)
 					.setRequired(false)
 			)
 		);
+}
+
+// what goes in the crate: one item per line with an amount, empty for the usual for that kind
+function approveModal(id, wanted = null) {
+	const input = new TextInputBuilder()
+		.setCustomId("items")
+		.setLabel("Items, one per line (empty = the usual)")
+		.setPlaceholder("Ration 10\nBandage 6\nRounds 556 120")
+		.setStyle(TextInputStyle.Paragraph)
+		.setMaxLength(800)
+		.setRequired(false);
+	// starts with what they asked for, staff trim it down
+	if (wanted) {
+		input.setValue(String(wanted).slice(0, 800));
+	}
+	return new ModalBuilder()
+		.setCustomId(`req:approveitems:${id}`)
+		.setTitle("Approve requisition")
+		.addComponents(new ActionRowBuilder().addComponents(input));
 }
 
 function denyModal(id) {
@@ -219,4 +249,4 @@ function callsignDenyModal(id) {
 		);
 }
 
-module.exports = { letterModal, requisitionCard, denyModal, approveModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };
+module.exports = { letterModal, requisitionModal, requisitionCard, denyModal, approveModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };

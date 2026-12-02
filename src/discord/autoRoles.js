@@ -28,15 +28,24 @@ function rolesFor(character) {
 	return want;
 }
 
-// every role id the bot looks after
-function managedRoles() {
+// the role ids the bot looks after for this character. A group is left alone when the game
+// didn't send that field (an older server), so nothing is taken away by mistake.
+function managedRoles(character) {
 	const roles = config.AutoRoles;
-	return new Set([roles.Everyone, ...Object.values(roles.Classes), ...Object.values(roles.Squadrons), ...Object.values(roles.SquadRanks)]);
+	const data = character?.data ?? {};
+	const ids = [roles.Everyone, ...Object.values(roles.Squadrons)];
+	if (character && "class" in data) {
+		ids.push(...Object.values(roles.Classes));
+	}
+	if (character && "squadRank" in data) {
+		ids.push(...Object.values(roles.SquadRanks));
+	}
+	return new Set(ids);
 }
 
 async function syncRoles(client, discordId, character) {
 	const want = rolesFor(character);
-	const managed = managedRoles();
+	const managed = managedRoles(character);
 	let changed = 0;
 	for (const guild of client.guilds.cache.values()) {
 		const here = [...managed].filter((id) => guild.roles.cache.has(id));

@@ -48,3 +48,10 @@ test("storage sheets skip empty storage and log lines read naturally", () => {
 	assert.equal(embeds[0].fields[0].name, "Fido (Bayonet)");
 	assert.equal(logLine({ name: "Shin", added: false, count: 2, item: "Ration", where: "Fido (Bayonet)" }), "📤 **Shin** took 2 Ration from Fido (Bayonet)");
 });
+
+test("rank roles are left alone when the game didn't send a squad rank", () => {
+	const { managedRoles } = require("../src/discord/autoRoles");
+	const r = config.AutoRoles;
+	assert.ok(!managedRoles({ alive: true, data: { class: "Scout" } }).has(r.SquadRanks.Captain));
+	assert.ok(managedRoles({ alive: true, data: { squadRank: "" } }).has(r.SquadRanks.Captain));
+});

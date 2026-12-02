@@ -289,6 +289,7 @@ function open(file) {
 	addColumn(db, "kia", "memorial_message_id TEXT");
 	addColumn(db, "actions", "data TEXT");
 	addColumn(db, "requisitions", "items TEXT");
+	addColumn(db, "requisitions", "wanted TEXT");
 	return db;
 }
 

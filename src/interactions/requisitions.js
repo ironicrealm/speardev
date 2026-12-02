@@ -25,7 +25,7 @@ async function approve(interaction, ctx) {
 		await interaction.reply({ content: "Someone already decided this one.", flags: EPHEMERAL });
 		return;
 	}
-	await interaction.showModal(ui.approveModal(req.id));
+	await interaction.showModal(ui.approveModal(req.id, req.wanted));
 }
 
 async function approveItems(interaction, ctx) {
@@ -76,7 +76,39 @@ async function denyReason(interaction, ctx) {
 	await log(ctx.client, `📦 <@${interaction.user.id}> denied requisition #${req.id}`);
 }
 
+// a player's form: what they want and why
+async function submit(interaction, ctx) {
+	const kind = interaction.customId.split(":")[2];
+	const link = ctx.links.get(interaction.user.id);
+	const me = link && ctx.characters.get(link.roblox_id);
+	if (!me?.alive || !config.Requisitions[kind]) {
+		await interaction.reply({ content: "You need a living character to file a requisition.", flags: EPHEMERAL });
+		return;
+	}
+	const open = ctx.requisitions.openFor(link.roblox_id, me.squadron);
+	if (open) {
+		await interaction.reply({ content: `There's already a requisition open (#${open.id}).`, flags: EPHEMERAL });
+		return;
+	}
+	await interaction.deferReply({ flags: EPHEMERAL });
+	const req = ctx.requisitions.file({
+		discordId: interaction.user.id,
+		robloxId: link.roblox_id,
+		name: me.name,
+		squadron: me.squadron,
+		kind,
+		wanted: interaction.fields.getTextInputValue("wanted")?.trim() || null,
+		note: interaction.fields.getTextInputValue("note")?.trim() || null,
+	});
+	const requests = await ctx.client.channels.fetch(config.Channels.Requisitions);
+	const message = await requests.send(ui.requisitionCard(req));
+	ctx.requisitions.setMessage(req.id, message.id);
+	await log(ctx.client, `📦 <@${interaction.user.id}> filed requisition #${req.id} (${config.Requisitions[kind]})`);
+	await interaction.editReply({ content: `Requisition #${req.id} filed. You'll get a DM when it's decided.` });
+}
+
 module.exports = {
+	"req:submit": submit,
 	"req:approve": approve,
 	"req:approveitems": approveItems,
 	"req:deny": deny,

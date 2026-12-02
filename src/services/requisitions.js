@@ -18,10 +18,10 @@ class Requisitions {
 		return this.db.prepare("SELECT * FROM requisitions WHERE roblox_id = ? AND status = 'pending' LIMIT 1").get(robloxId) ?? null;
 	}
 
-	file({ discordId, robloxId, name, squadron, kind, note }) {
+	file({ discordId, robloxId, name, squadron, kind, note, wanted }) {
 		const result = this.db
-			.prepare("INSERT INTO requisitions (discord_id, roblox_id, name, squadron, kind, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-			.run(discordId, robloxId, name, squadron ?? null, kind, note ?? null, now());
+			.prepare("INSERT INTO requisitions (discord_id, roblox_id, name, squadron, kind, note, wanted, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+			.run(discordId, robloxId, name, squadron ?? null, kind, note ?? null, wanted ?? null, now());
 		return this.get(result.lastInsertRowid);
 	}
 
