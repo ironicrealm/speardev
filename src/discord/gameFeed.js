@@ -428,6 +428,18 @@ function createGameFeed(ctx) {
 			return { renamed };
 		},
 
+		// A player's Patreon tier, for their talents and looks (and the test place)
+		async supporter(body) {
+			const robloxId = number(body.userId);
+			if (!robloxId || !ctx.supporters) {
+				return { tier: 0 };
+			}
+			const { tierInfo } = require("./supporters");
+			const info = tierInfo(await ctx.supporters.tierOfRoblox(robloxId));
+			const entry = require("../config").Patreon.Tiers[info.tier - 1];
+			return { tier: info.tier, name: info.name, talents: info.talents, testPlace: entry?.TestPlace === true };
+		},
+
 		// What's in the shared storage right now (the storage sheets)
 		async storage(body) {
 			const list = Array.isArray(body.storages) ? body.storages : [];

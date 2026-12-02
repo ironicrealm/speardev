@@ -32,6 +32,7 @@ const { createFrontline } = require("./discord/frontline");
 const { syncNickname } = require("./discord/nicknames");
 const { syncRoles } = require("./discord/autoRoles");
 const { createBoards } = require("./discord/boards");
+const { createSupporters } = require("./discord/supporters");
 
 // Starts the bot.
 
@@ -101,6 +102,9 @@ ctx.groupSync = new GroupSync(applications, roblox, {
 	},
 });
 
+// Patreon tiers: read from Discord roles, let group tiers into the Roblox group
+ctx.supporters = createSupporters(ctx);
+
 // Matches Discord roles to group ranks (/update)
 ctx.roleSync = new RoleSync({
 	links: ctx.links,
@@ -163,6 +167,9 @@ client.once(Events.ClientReady, async () => {
 
 	// the roster board, straight away
 	ctx.boards.refreshRoster();
+
+	// Patreon supporters into the group
+	ctx.supporters.start();
 
 	// the live servers list in the front line channel
 	if (config.Channels.Frontline) {

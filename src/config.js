@@ -48,6 +48,21 @@ module.exports = {
 		},
 	},
 
+	// Patreon tiers, lowest first. Patreon's Discord integration gives the roles; the game reads them.
+	// Talents: talent points given once per life. Group: accepted into the Roblox group automatically.
+	// TestPlace: may join the test place.
+	Patreon: {
+		Tiers: [
+			{ Name: "Processor", Role: "1577763069386428447", Talents: 6, Group: false, TestPlace: false },
+			{ Name: "Spearhead +", Role: "1577763077032513556", Talents: 10, Group: true, TestPlace: false },
+			{ Name: "Spearhead ++", Role: "1577763077938741320", Talents: 17, Group: true, TestPlace: false },
+			{ Name: "Spearhead +++", Role: "1577763081298382928", Talents: 23, Group: true, TestPlace: true },
+			{ Name: "Spearhead ++++", Role: "1577763083395268748", Talents: 30, Group: true, TestPlace: true },
+		],
+		// how often to check for supporters waiting to get into the group (minutes)
+		SweepMinutes: 3,
+	},
+
 	// The roster board and storage sheets
 	Boards: {
 		// the fallen stay on the roster this long (hours)

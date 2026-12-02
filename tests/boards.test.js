@@ -61,3 +61,14 @@ test("rank command Captain / Vice Captain gives the roles too", () => {
 	assert.ok(rolesFor({ alive: true, data: { rank: "Captain", squadRank: "" } }).has(r.SquadRanks.Captain));
 	assert.ok(rolesFor({ alive: true, data: { rank: "vice captain" } }).has(r.SquadRanks["Vice-Captain"]));
 });
+
+test("patreon tier: the highest tier role counts, group from Spearhead + up", () => {
+	const { tierOfRoles, tierInfo } = require("../src/discord/supporters");
+	const tiers = config.Patreon.Tiers;
+	assert.equal(tierOfRoles(new Set()), 0);
+	assert.equal(tierOfRoles(new Set([tiers[0].Role])), 1);
+	assert.equal(tierOfRoles(new Set([tiers[0].Role, tiers[3].Role])), 4);
+	assert.equal(tierInfo(1).group, false);
+	assert.equal(tierInfo(2).group, true);
+	assert.equal(tierInfo(5).talents, 30);
+});
