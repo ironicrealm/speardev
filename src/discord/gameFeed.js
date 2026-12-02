@@ -512,6 +512,32 @@ function createGameFeed(ctx) {
 			return { drawn: await frontline.drawMap(where.placeId) };
 		},
 
+		// A Spearhead +++ supporter asked for custom eyes (the game checked their tier)
+		async eyes(body) {
+			const robloxId = number(body.userId);
+			const image = number(body.image);
+			if (!robloxId || !image) {
+				throw new Error("missing eyes");
+			}
+			const tier = ctx.supporters ? await ctx.supporters.tierOfRoblox(robloxId) : 0;
+			if (tier < config.Patreon.EyesTier) {
+				return { refused: true };
+			}
+			if (ctx.eyes.pendingFor(robloxId)) {
+				return { duplicate: true };
+			}
+			const req = ctx.eyes.file({
+				robloxId,
+				username: text(body.name, 40) || String(robloxId),
+				character: text(body.character, 60),
+				image,
+			});
+			const where = await channel(config.Channels.Eyes || config.Channels.Callsigns || config.Channels.Review);
+			const message = await where.send(await bridgeUi.eyesCard(req));
+			ctx.eyes.setMessage(req.id, message.id);
+			return { id: req.id };
+		},
+
 		// A level 3 player asked for a callsign
 		async callsign(body) {
 			const robloxId = number(body.userId);

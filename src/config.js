@@ -14,6 +14,8 @@ module.exports = {
 		Zones: process.env.ZONE_CHANNEL_ID || null,
 		// callsign requests from level 3 players (falls back to the review channel)
 		Callsigns: process.env.CALLSIGN_CHANNEL_ID || null,
+		// custom eye requests from supporters (falls back to the callsign channel, then review)
+		Eyes: process.env.EYES_CHANNEL_ID || null,
 		Alerts: "1572121736072269824",
 		PdLogs: "1572121860190109787",
 		Tickets: "1572131367553077258",
@@ -61,6 +63,8 @@ module.exports = {
 		],
 		// how often to check for supporters waiting to get into the group (minutes)
 		SweepMinutes: 3,
+		// custom eyes from this tier up (Spearhead +++)
+		EyesTier: 4,
 	},
 
 	// The roster board and storage sheets

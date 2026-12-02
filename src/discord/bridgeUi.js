@@ -238,6 +238,57 @@ function callsignCard(req) {
 	return { embeds: [embed], components, allowedMentions: { parse: [] } };
 }
 
+// custom eyes: the picture big, so staff can see it
+const EYE_STATUS = {
+	pending: { label: "Waiting for approval", color: config.Colors.Pending },
+	approved: { label: "Approved", color: config.Colors.Accepted },
+	denied: { label: "Denied", color: config.Colors.Denied },
+};
+
+async function eyesCard(req) {
+	const status = EYE_STATUS[req.status] ?? EYE_STATUS.pending;
+	const embed = new EmbedBuilder()
+		.setColor(status.color)
+		.setTitle(`Custom eyes #${req.id}`)
+		.addFields(
+			{ name: "Character", value: `${clip(req.character || "?", 60)} (${clip(req.username, 30)})`, inline: true },
+			{ name: "Image", value: `[${req.image}](https://create.roblox.com/store/asset/${req.image})`, inline: true },
+			{ name: "Status", value: status.label }
+		)
+		.setTimestamp(new Date(req.created_at * 1000));
+	const url = await require("../services/eyes").imageUrl(req.image);
+	if (url) {
+		embed.setImage(url);
+	}
+	if (req.status === "denied" && req.note) {
+		embed.addFields({ name: "Reason", value: clip(req.note, 500) });
+	}
+	if (req.reviewer_id && req.status !== "pending") {
+		embed.addFields({ name: "Reviewed by", value: `<@${req.reviewer_id}>`, inline: true });
+	}
+	const components =
+		req.status === "pending"
+			? [
+					new ActionRowBuilder().addComponents(
+						new ButtonBuilder().setCustomId(`eyes:approve:${req.id}`).setLabel("Approve").setStyle(ButtonStyle.Success),
+						new ButtonBuilder().setCustomId(`eyes:deny:${req.id}`).setLabel("Deny").setStyle(ButtonStyle.Danger)
+					),
+				]
+			: [];
+	return { embeds: [embed], components, allowedMentions: { parse: [] } };
+}
+
+function eyesDenyModal(id) {
+	return new ModalBuilder()
+		.setCustomId(`eyes:denyreason:${id}`)
+		.setTitle("Deny custom eyes")
+		.addComponents(
+			new ActionRowBuilder().addComponents(
+				new TextInputBuilder().setCustomId("reason").setLabel("Reason (they'll see it)").setStyle(TextInputStyle.Paragraph).setMaxLength(300).setRequired(false)
+			)
+		);
+}
+
 function callsignDenyModal(id) {
 	return new ModalBuilder()
 		.setCustomId(`callsign:denyreason:${id}`)
@@ -249,4 +300,4 @@ function callsignDenyModal(id) {
 		);
 }
 
-module.exports = { letterModal, requisitionModal, requisitionCard, denyModal, approveModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };
+module.exports = { eyesCard, eyesDenyModal, letterModal, requisitionModal, requisitionCard, denyModal, approveModal, meCard, serversCard, mapCard, callsignCard, callsignDenyModal };

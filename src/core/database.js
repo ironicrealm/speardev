@@ -233,6 +233,20 @@ function open(file) {
 
 		CREATE INDEX IF NOT EXISTS requisitions_status ON requisitions (status);
 
+		CREATE TABLE IF NOT EXISTS eye_requests (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			roblox_id INTEGER NOT NULL,
+			username TEXT NOT NULL,
+			character TEXT,
+			image INTEGER NOT NULL,
+			status TEXT NOT NULL DEFAULT 'pending',
+			reviewer_id TEXT,
+			note TEXT,
+			message_id TEXT,
+			created_at INTEGER NOT NULL,
+			decided_at INTEGER
+		);
+
 		CREATE TABLE IF NOT EXISTS callsign_requests (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			roblox_id INTEGER NOT NULL,

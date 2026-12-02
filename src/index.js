@@ -28,6 +28,7 @@ const { Requisitions } = require("./services/requisitions");
 const { Maps } = require("./services/maps");
 const { GameCommands } = require("./services/gameCommands");
 const { Callsigns } = require("./services/callsigns");
+const { Eyes } = require("./services/eyes");
 const { createFrontline } = require("./discord/frontline");
 const { syncNickname } = require("./discord/nicknames");
 const { syncRoles } = require("./discord/autoRoles");
@@ -83,6 +84,7 @@ const ctx = {
 	maps: new Maps(db),
 	gameCommands: new GameCommands(db),
 	callsigns: new Callsigns(db),
+	eyes: new Eyes(db),
 };
 ctx.frontline = createFrontline(ctx);
 ctx.boards = createBoards(ctx);
