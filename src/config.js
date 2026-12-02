@@ -51,7 +51,7 @@ module.exports = {
 	},
 
 	// Patreon tiers, lowest first. Patreon's Discord integration gives the roles; the game reads them.
-	// Talents: talent points given once per life. Group: accepted into the Roblox group automatically.
+	// Talents: free talent hands given once per life. Group: accepted into the Roblox group automatically.
 	// TestPlace: may join the test place.
 	Patreon: {
 		Tiers: [
