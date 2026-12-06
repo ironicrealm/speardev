@@ -19,13 +19,32 @@ class Actions {
 		return this.db.prepare("SELECT * FROM actions WHERE id = ?").get(id) ?? null;
 	}
 
-	pendingFor(robloxIds) {
+	// kinds: only these (the menu only takes revives)
+	pendingFor(robloxIds, kinds = null) {
 		const ids = robloxIds.filter((id) => Number.isInteger(id)).slice(0, 200);
 		if (ids.length === 0) {
 			return [];
 		}
 		const marks = ids.map(() => "?").join(",");
-		return this.db.prepare(`SELECT * FROM actions WHERE done_at IS NULL AND roblox_id IN (${marks}) ORDER BY id`).all(...ids);
+		const rows = this.db.prepare(`SELECT * FROM actions WHERE done_at IS NULL AND roblox_id IN (${marks}) ORDER BY id`).all(...ids);
+		return kinds ? rows.filter((row) => kinds.includes(row.kind)) : rows;
+	}
+
+	// Callsigns and eyes the game never really applied (the menu threw them away, or the player
+	// wasn't loaded yet): queued again so they land next time the player is in game.
+	requeueLost() {
+		const lost = this.db
+			.prepare(
+				`SELECT * FROM actions WHERE done_at IS NOT NULL AND kind IN ('callsign', 'callsign-deny', 'eyes', 'eyes-deny')
+				AND (result LIKE 'unknown action%' OR result = 'not loaded') ORDER BY id`
+			)
+			.all();
+		const mark = this.db.prepare("UPDATE actions SET result = ? WHERE id = ?");
+		for (const action of lost) {
+			this.queue({ robloxId: action.roblox_id, kind: action.kind, slot: action.slot, since: action.since, ticketId: action.ticket_id, data: action.data ? JSON.parse(action.data) : null });
+			mark.run(`requeued (was: ${action.result})`, action.id);
+		}
+		return lost.length;
 	}
 
 	// Returns the action if this was the first report for it

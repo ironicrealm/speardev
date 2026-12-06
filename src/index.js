@@ -142,6 +142,12 @@ client.once(Events.ClientReady, async () => {
 	console.log(`Registered ${commands.size} commands`);
 	ctx.groupSync.start(config.GroupSyncInterval);
 
+	// callsigns / eyes the game threw away before: queued again for the player's next visit
+	const requeued = ctx.actions.requeueLost();
+	if (requeued > 0) {
+		console.log(`[Actions] ${requeued} lost callsign / eye answers queued again`);
+	}
+
 	// Roblox expires API keys that go unused for 60 days, so use it once a day
 	const keepKeyAlive = () =>
 		roblox

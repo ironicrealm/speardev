@@ -131,6 +131,8 @@ module.exports = {
 	Game: {
 		Port: Number(process.env.GAME_PORT) || 3005,
 		Secret: process.env.GAME_SECRET,
+		// the main menu: it only revives (void), callsigns and eyes wait for a game server
+		MenuPlaceIds: (process.env.MENU_PLACE_IDS || "75737723063827").split(",").map(Number).filter(Boolean),
 	},
 
 	// Deployment alerts ping this Discord role (by name). null = no ping.

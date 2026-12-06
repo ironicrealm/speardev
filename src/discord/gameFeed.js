@@ -340,7 +340,9 @@ function createGameFeed(ctx) {
 		// Game servers ask every few seconds: anything to do for my players?
 		async poll(body) {
 			const userIds = idList(body.userIds);
-			const pending = actions.pendingFor(userIds);
+			// the main menu can only revive: anything else waits for a game server
+			const menu = config.Game.MenuPlaceIds.includes(number(body.placeId));
+			const pending = actions.pendingFor(userIds, menu ? ["void"] : null);
 			// letters only to the character they were written to
 			const mail = [];
 			for (const letter of letters.ready(sessionsOf(body.sessions, userIds))) {
