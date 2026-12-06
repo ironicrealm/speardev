@@ -25,6 +25,10 @@ class Callsigns {
 		return this.get(result.lastInsertRowid);
 	}
 
+	allPending() {
+		return this.db.prepare("SELECT * FROM callsign_requests WHERE status = 'pending' ORDER BY id").all();
+	}
+
 	setMessage(id, messageId) {
 		this.db.prepare("UPDATE callsign_requests SET message_id = ? WHERE id = ?").run(messageId, id);
 	}
