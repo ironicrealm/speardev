@@ -43,7 +43,7 @@ function status(event) {
 }
 
 function eventMessage(event, rsvps) {
-	const over = event.cancelled || event.closed;
+	const over = Boolean(event.cancelled || event.closed);
 	const embed = new EmbedBuilder()
 		.setColor(event.cancelled ? config.Colors.Concluded : config.Colors.Alert)
 		.setAuthor({ name: event.cancelled ? "◤ PARA-RAID // TRANSMISSION CANCELLED ◢" : "◤ PARA-RAID // SCHEDULED OPERATION ◢" })
