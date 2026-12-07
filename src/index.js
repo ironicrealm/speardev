@@ -244,7 +244,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
 		}
 	} catch (error) {
 		console.error(error);
-		const reply = { content: "Something went wrong. Staff have been told in the logs.", flags: EPHEMERAL };
+		// staff see what broke, everyone else gets the short version
+		const detail = isStaff(interaction.member) ? `\n\`${String(error?.message ?? error).slice(0, 1500)}\`` : "";
+		const reply = { content: `Something went wrong. Staff have been told in the logs.${detail}`, flags: EPHEMERAL };
 		if (interaction.deferred || interaction.replied) {
 			await interaction.followUp(reply).catch(() => {});
 		} else if (interaction.isRepliable()) {
