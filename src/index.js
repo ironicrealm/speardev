@@ -11,6 +11,7 @@ const { Applications } = require("./services/applications");
 const { GroupSync } = require("./services/groupSync");
 const { RoleSync } = require("./services/roleSync");
 const { Operations } = require("./services/operations");
+const { Events: ScheduledEvents } = require("./services/events");
 const { Tickets } = require("./services/tickets");
 const { Actions } = require("./services/actions");
 const { EPHEMERAL, isStaff, giveRole, dm, log } = require("./discord/helpers");
@@ -34,6 +35,7 @@ const { syncNickname } = require("./discord/nicknames");
 const { syncRoles } = require("./discord/autoRoles");
 const { createBoards } = require("./discord/boards");
 const { createSupporters } = require("./discord/supporters");
+const scheduledEvents = require("./discord/events");
 
 // Starts the bot.
 
@@ -73,6 +75,7 @@ const ctx = {
 	links: new Links(db, roblox, { codeMinutes: config.VerifyCodeMinutes }),
 	waves: new Waves(db),
 	operations: new Operations(db),
+	events: new ScheduledEvents(db),
 	tickets: new Tickets(db),
 	actions: new Actions(db),
 	bans: new Bans(db),
@@ -162,6 +165,9 @@ client.once(Events.ClientReady, async () => {
 
 	// roll calls closing on time, and the 7-day rule (only when switched on)
 	inactivity.start(ctx);
+
+	// scheduled operations: reminders and closing answers
+	scheduledEvents.start(ctx);
 
 	// make sure the Banned role can only see tickets
 	const guild = await client.guilds.fetch(config.GuildId).catch(() => null);

@@ -289,6 +289,32 @@ function open(file) {
 			PRIMARY KEY (command_id, job_id)
 		);
 
+		CREATE TABLE IF NOT EXISTS scheduled_events (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			guild_id TEXT NOT NULL,
+			channel_id TEXT NOT NULL,
+			message_id TEXT,
+			title TEXT NOT NULL,
+			description TEXT,
+			sector TEXT,
+			image TEXT,
+			starts_at INTEGER NOT NULL,
+			host_id TEXT NOT NULL,
+			ping_role_id TEXT,
+			reminded INTEGER NOT NULL DEFAULT 0,
+			closed INTEGER NOT NULL DEFAULT 0,
+			cancelled INTEGER NOT NULL DEFAULT 0,
+			created_at INTEGER NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS event_rsvps (
+			event_id INTEGER NOT NULL,
+			discord_id TEXT NOT NULL,
+			status TEXT NOT NULL,
+			at INTEGER NOT NULL,
+			PRIMARY KEY (event_id, discord_id)
+		);
+
 		CREATE TABLE IF NOT EXISTS maps (
 			place_id INTEGER PRIMARY KEY,
 			name TEXT NOT NULL,

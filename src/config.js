@@ -138,6 +138,14 @@ module.exports = {
 	// Deployment alerts ping this Discord role (by name). null = no ping.
 	AlertPingRole: "Waved",
 
+	// /event: operations scheduled on Discord
+	Events: {
+		Channel: process.env.EVENTS_CHANNEL_ID || null, // where they go when no channel is picked (else the channel you're in)
+		Timezone: process.env.EVENTS_TIMEZONE || "Europe/Berlin", // times are read in this zone unless one is picked
+		RemindBefore: 15 * 60, // seconds before the start that Attending and Maybe get a ping
+		CloseAfter: 3 * 60 * 60, // seconds after the start that answers close
+	},
+
 	// Letters between characters
 	Letters: {
 		MaxLength: 1000,
