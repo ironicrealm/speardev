@@ -21,6 +21,7 @@ function messageLink(value) {
 
 module.exports = {
 	staff: true,
+	everywhere: true,
 	data: new SlashCommandBuilder()
 		.setName("embed")
 		.setDescription("Write an embed and post it in any channel the bot is in")

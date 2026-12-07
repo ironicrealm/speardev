@@ -136,6 +136,18 @@ function handlerFor(customId) {
 	return handlers[`${area}:${action}`];
 }
 
+// commands marked everywhere: true, in a server that isn't the main one
+async function registerEverywhere(guild) {
+	if (guild.id === config.GuildId) {
+		return;
+	}
+	const list = [...commands.values()].filter((command) => command.everywhere).map((command) => command.data.toJSON());
+	await guild.commands
+		.set(list)
+		.then(() => console.log(`[Commands] ${list.length} in ${guild.name}`))
+		.catch((error) => console.warn(`[Commands] Couldn't register in ${guild.name}: ${error.message}`));
+}
+
 client.once(Events.ClientReady, async () => {
 	console.log(`Logged in as ${client.user.tag}`);
 	await client.application.commands.set(
@@ -143,6 +155,10 @@ client.once(Events.ClientReady, async () => {
 		config.GuildId
 	);
 	console.log(`Registered ${commands.size} commands`);
+	// /embed, /event etc. also show up in every other server the bot is in
+	for (const guild of client.guilds.cache.values()) {
+		await registerEverywhere(guild);
+	}
 	ctx.groupSync.start(config.GroupSyncInterval);
 
 	// callsigns / eyes the game threw away before: queued again for the player's next visit
@@ -238,6 +254,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.on(Events.ChannelCreate, (channel) => bans.onChannelCreate(channel));
+client.on(Events.GuildCreate, (guild) => registerEverywhere(guild));
 client.on(Events.GuildMemberAdd, (member) => {
 	bans.onMemberJoin(ctx, member);
 	// their nickname follows their character here too

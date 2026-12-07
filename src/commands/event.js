@@ -17,6 +17,7 @@ const ZONES = [
 
 module.exports = {
 	staff: true,
+	everywhere: true,
 	data: new SlashCommandBuilder()
 		.setName("event")
 		.setDescription("Schedule an operation on Discord")
