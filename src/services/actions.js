@@ -47,6 +47,11 @@ class Actions {
 		return lost.length;
 	}
 
+	// a newer one of this kind replaces any still waiting (staff ranks: only the latest counts)
+	dropPending(robloxId, kind) {
+		this.db.prepare("UPDATE actions SET done_at = ?, result = 'replaced' WHERE roblox_id = ? AND kind = ? AND done_at IS NULL").run(now(), robloxId, kind);
+	}
+
 	// Returns the action if this was the first report for it
 	finish(id, result) {
 		const changed = this.db.prepare("UPDATE actions SET done_at = ?, result = ? WHERE id = ? AND done_at IS NULL").run(now(), result ?? "", id);

@@ -15,17 +15,17 @@ class Operations {
 		return this.db.prepare("SELECT * FROM operations WHERE job_id = ? AND ended_at IS NULL ORDER BY id DESC LIMIT 1").get(jobId) ?? null;
 	}
 
-	start({ jobId, placeId, map, header, message, handler, players, maxPlayers }) {
+	start({ jobId, placeId, map, header, message, handler, hostRoblox = null, players, maxPlayers }) {
 		const previous = this.active(jobId);
 		if (previous) {
 			this.end(jobId);
 		}
 		const result = this.db
 			.prepare(
-				`INSERT INTO operations (job_id, place_id, map, header, message, handler, deployed, max_players, started_at)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+				`INSERT INTO operations (job_id, place_id, map, header, message, handler, host_roblox, deployed, max_players, started_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 			)
-			.run(jobId, placeId, map, header ?? null, message ?? null, handler ?? null, players ?? 0, maxPlayers ?? null, now());
+			.run(jobId, placeId, map, header ?? null, message ?? null, handler ?? null, hostRoblox, players ?? 0, maxPlayers ?? null, now());
 		return { operation: this.get(result.lastInsertRowid), previous };
 	}
 

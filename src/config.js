@@ -9,11 +9,11 @@ module.exports = {
 		Review: process.env.REVIEW_CHANNEL_ID,
 		Log: process.env.LOG_CHANNEL_ID || null,
 		// staff commands from the game and from /game (falls back to Log)
-		AdminLogs: process.env.ADMIN_LOG_CHANNEL_ID || null,
+		AdminLogs: process.env.ADMIN_LOG_CHANNEL_ID || "1579992829692870808",
 		// players walking into sectors that aren't ours (falls back to AdminLogs, then Log)
 		Zones: process.env.ZONE_CHANNEL_ID || null,
 		// callsign requests from level 3 players (falls back to the review channel)
-		Callsigns: process.env.CALLSIGN_CHANNEL_ID || null,
+		Callsigns: process.env.CALLSIGN_CHANNEL_ID || "1579992914799628318",
 		// custom eye requests from supporters (falls back to the callsign channel, then review)
 		Eyes: process.env.EYES_CHANNEL_ID || null,
 		Alerts: "1572121736072269824",
@@ -28,7 +28,67 @@ module.exports = {
 		Storage: "1577664812949962953",
 		// one list per squadron
 		Roster: "1577665558541901824",
+		// staff applications are reviewed here (and trial reviews)
+		StaffApps: "1579992866665668758",
+		// lore team applications
+		LoreApps: "1580268320437964800",
 	},
+
+	// The staff team. Ranks go 1 (Trial Mod) to 5 (Head). The bot keeps who is what and hands out
+	// the roles in every server and the permissions in game.
+	Staff: {
+		Ranks: ["Trial Mod", "Mod", "Admin", "Vice Head", "Head"],
+		// the staff server
+		Server: "867045513764012072",
+		Invite: "https://discord.gg/regnxZdTrP",
+		// one-time invites for new staff are made in this channel
+		InviteChannel: "867048039608483890",
+		Channels: {
+			Commands: "867048039608483890",
+			Warnings: "867047980649807952",
+			Time: "1580283053417300148",
+			Events: "1580283069015916564",
+			Voids: "1580284892900753458",
+		},
+		// roles per rank (index 1 Trial Mod .. 5 Head) in each server, plus what every staff member gets
+		Roles: {
+			StaffServer: { 1: "867045510787760209", 2: "867045509667749889", 3: "867045507581739019", 4: "867045498770030592", 5: "867045365605597186", All: "867046407444365373" },
+			Main: { 1: "1580279812319354953", 2: "1580279877733716122", 3: "1580279919332565042", 4: "1580279970578563202", 5: "1580279970578563202", All: "1572778694773051453" },
+			Squadron: { All: "1577135408725106769" },
+		},
+		// warnings: how many anyone can have at once, and how long one lasts (days)
+		MaxWarnings: 2,
+		WarningDays: 30,
+		// a staff application can be sent again this many days after the last one
+		ApplyCooldownDays: 14,
+		// trial mods get reviewed this many days after joining
+		TrialDays: 7,
+		// the week: at least this many hours on the Staff slot, counted until the report
+		WeeklyHours: 2,
+		Report: { Day: 0, Hour: 20, Minute: 0, Timezone: "Europe/Berlin" }, // Sunday 20:00
+		// the time list in the time logs channel is redrawn this often (minutes)
+		BoardMinutes: 5,
+		// most a single duty report from a game server can count (seconds)
+		MaxTick: 120,
+	},
+
+	// Staff application form, two pages of up to five questions
+	StaffQuestions: [
+		[
+			{ Id: "timezone", Label: "Timezone, and when you're usually online", Style: "Short", Max: 150 },
+			{ Id: "history", Label: "How long in Spearhead? Callsign / character?", Style: "Short", Max: 200 },
+			{ Id: "experience", Label: "Staff experience elsewhere? Where, what?", Style: "Paragraph", Max: 1000 },
+			{ Id: "why", Label: "Why do you want to be staff here?", Style: "Paragraph", Max: 1000 },
+			{ Id: "hours", Label: "Hours a week you can staff in game (2+)", Style: "Short", Max: 50 },
+		],
+		[
+			{ Id: "bugdeath", Label: "A player dies to a bug mid-event and rages", Style: "Paragraph", Max: 1000, Placeholder: "They're raging in chat. What do you do?" },
+			{ Id: "abuse", Label: "Staff giving their friend progression", Style: "Paragraph", Max: 1000, Placeholder: "You notice another staff member doing this. What do you do?" },
+			{ Id: "event", Label: "Pitch a short event you'd host", Style: "Paragraph", Max: 1200, Placeholder: "Setting, the Legion, the objective, how it ends" },
+			{ Id: "lore", Label: "86 lore: a detail most players don't know", Style: "Paragraph", Max: 800 },
+			{ Id: "extra", Label: "Anything else we should know?", Style: "Paragraph", Max: 800, Optional: true },
+		],
+	],
 
 	// Roles that follow each character in game (by id, in whichever server has them)
 	AutoRoles: {
@@ -218,5 +278,8 @@ module.exports = {
 		Frontline: 0x8cd7ff,
 		Letter: 0xc9b48a,
 		Callsign: 0x8cd7ff,
+		Staff: 0x8cd7ff,
+		Warning: 0xc9a227,
+		Removed: 0xb4413c,
 	},
 };

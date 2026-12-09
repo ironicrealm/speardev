@@ -5,6 +5,7 @@ const bridgeUi = require("./bridgeUi");
 const { dm, log, logTo } = require("./helpers");
 const { syncNickname } = require("./nicknames");
 const { syncRoles } = require("./autoRoles");
+const team = require("./staffTeam");
 
 // Turns what happens in the game into Discord posts:
 // deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity,
@@ -280,6 +281,7 @@ function createGameFeed(ctx) {
 				header,
 				message: text(body.message, 1500) || "",
 				handler: text(body.handler, 40),
+				hostRoblox: number(body.hostId),
 			});
 			operations.attend(operation.id, idList(body.userIds));
 			if (previous) {
@@ -305,7 +307,24 @@ function createGameFeed(ctx) {
 			}
 			await refreshLog(operation.id);
 			await closeAlert(operation.id);
+			// the staff event log: who hosted, which staff were there at the end
+			await team.eventEnded(ctx, operation, idList(body.staffIds)).catch((error) => console.warn(`[Staff] Event log: ${error.message}`));
 			return { ended: true, event: operation.id };
+		},
+
+		// Someone joined: are they staff, and what rank (the game gives them their permissions)
+		async staff(body) {
+			const robloxId = number(body.userId);
+			if (!robloxId) {
+				throw new Error("missing userId");
+			}
+			return team.gameRank(ctx, robloxId);
+		},
+
+		// Staff on the Staff slot (and not idle) in this server for the last stretch
+		async duty(body) {
+			server(body);
+			return { counted: team.duty(ctx, idList(body.staffIds), number(body.seconds) ?? 0) };
 		},
 
 		// The host's after action report, sent just before the event ends
@@ -342,7 +361,7 @@ function createGameFeed(ctx) {
 			const userIds = idList(body.userIds);
 			// the main menu can only revive: anything else waits for a game server
 			const menu = config.Game.MenuPlaceIds.includes(number(body.placeId));
-			const pending = actions.pendingFor(userIds, menu ? ["void"] : null);
+			const pending = actions.pendingFor(userIds, menu ? ["void", "staff"] : null);
 			// letters only to the character they were written to
 			const mail = [];
 			for (const letter of letters.ready(sessionsOf(body.sessions, userIds))) {
@@ -628,6 +647,10 @@ function createGameFeed(ctx) {
 			const action = actions.finish(id, text(body.result, 200));
 			if (!action) {
 				return { duplicate: true };
+			}
+			// staff ranks reaching the game need no post
+			if (action.kind === "staff") {
+				return {};
 			}
 			const link = links.getByRoblox(action.roblox_id);
 			const ok = body.ok === true;

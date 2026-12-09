@@ -154,4 +154,20 @@ function parseWhen(input, zone, nowMs = Date.now()) {
 	return done(ms);
 }
 
-module.exports = { parseWhen, validZone };
+// the next time it is this weekday (0 Sunday) and wall-clock time in the zone, after nowMs (ms)
+function nextWeekly(day, hour, minute, zone, nowMs = Date.now()) {
+	const today = todayIn(nowMs, zone);
+	for (let i = 0; i <= 7; i++) {
+		const date = addDays(today, i);
+		if (new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() !== day) {
+			continue;
+		}
+		const at = fromZone(date.year, date.month, date.day, hour, minute, zone);
+		if (at > nowMs) {
+			return at;
+		}
+	}
+	return nowMs + 7 * 86400000;
+}
+
+module.exports = { parseWhen, validZone, nextWeekly };

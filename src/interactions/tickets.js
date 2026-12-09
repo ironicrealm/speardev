@@ -4,6 +4,7 @@ const ticketUi = require("../discord/ticketUi");
 const manager = require("../discord/ticketManager");
 const bans = require("../discord/bans");
 const { EPHEMERAL, isStaff, log } = require("../discord/helpers");
+const team = require("../discord/staffTeam");
 
 // Ticket panel buttons, forms, and the staff buttons inside ticket channels
 
@@ -128,6 +129,18 @@ async function accept(interaction, ctx) {
 	if (await staffOnly(interaction)) {
 		return;
 	}
+	// voids are for Mods and up: a Trial Mod asks one to accept it
+	const appeal = ticketOf(interaction, ctx);
+	if (appeal?.type === "appeal" && team.rankOf(ctx, interaction.member) < 2) {
+		await interaction.reply({ content: "Only Mods and up can void a death. A Mod has been asked here to look at it.", flags: EPHEMERAL });
+		await interaction.channel
+			?.send({
+				content: `🛡️ <@${interaction.user.id}> thinks this death should be voided. A Mod or above needs to press **Accept Void**.`,
+				allowedMentions: { parse: [] },
+			})
+			.catch(() => {});
+		return;
+	}
 	await interaction.deferUpdate();
 	const ticket = ctx.tickets.finish(Number(part(interaction, 2)), "accepted", interaction.user.id);
 	if (!ticket) {
@@ -142,6 +155,7 @@ async function accept(interaction, ctx) {
 	const kia = ticket.kia_id ? ctx.operations.getKia(ticket.kia_id) : null;
 	ctx.actions.queue({ robloxId: ticket.roblox_id, kind: "void", slot: kia?.slot ?? null, since: kia?.at ?? null, ticketId: ticket.id });
 	await log(ctx.client, `✅ <@${interaction.user.id}> accepted death appeal #${ticket.id} from <@${ticket.discord_id}>, void queued`);
+	await team.voided(ctx, interaction.user.id, ticket, kia).catch((error) => console.warn(`[Staff] Void log: ${error.message}`));
 	await manager.finish(
 		ctx,
 		ticket,

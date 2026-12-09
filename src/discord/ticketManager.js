@@ -35,7 +35,8 @@ async function open(ctx, guild, user, type, answers) {
 	const kia = type === "appeal" && link ? ctx.operations.latestKia(link.roblox_id, KIA_WINDOW) : null;
 	const ticket = ctx.tickets.create({ type, discordId: user.id, robloxId: link?.roblox_id ?? null, answers, kiaId: kia?.id ?? null });
 
-	const staffRoles = guild.roles.cache.filter((role) => config.StaffRoles.includes(role.name));
+	// staff see every ticket: the old staff roles by name, and the staff team's role
+	const staffRoles = guild.roles.cache.filter((role) => config.StaffRoles.includes(role.name) || role.id === config.Staff.Roles.Main.All);
 	const access = [
 		PermissionFlagsBits.ViewChannel,
 		PermissionFlagsBits.SendMessages,

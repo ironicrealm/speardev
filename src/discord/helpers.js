@@ -5,6 +5,9 @@ const config = require("../config");
 
 const EPHEMERAL = MessageFlags.Ephemeral;
 
+// every staff role in every server (the bot gives these out, see staffTeam)
+const STAFF_ROLE_IDS = new Set(Object.values(config.Staff?.Roles ?? {}).flatMap((group) => Object.values(group)));
+
 function isStaff(member) {
 	if (!member) {
 		return false;
@@ -12,7 +15,11 @@ function isStaff(member) {
 	if (member.permissions?.has?.(PermissionFlagsBits.Administrator)) {
 		return true;
 	}
-	return member.roles.cache.some((role) => config.StaffRoles.includes(role.name));
+	const roles = member.roles?.cache;
+	if (!roles) {
+		return false;
+	}
+	return roles.some((role) => STAFF_ROLE_IDS.has(role.id) || config.StaffRoles.includes(role.name));
 }
 
 async function giveRole(guild, discordId, roleName) {

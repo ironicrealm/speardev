@@ -315,6 +315,86 @@ function open(file) {
 			PRIMARY KEY (event_id, discord_id)
 		);
 
+		CREATE TABLE IF NOT EXISTS staff (
+			discord_id TEXT PRIMARY KEY,
+			rank INTEGER NOT NULL,
+			lore INTEGER NOT NULL DEFAULT 0,
+			status TEXT NOT NULL DEFAULT 'active',
+			joined_at INTEGER NOT NULL,
+			review_at INTEGER,
+			review_message_id TEXT,
+			added_by TEXT,
+			removed_at INTEGER,
+			removed_by TEXT,
+			removed_reason TEXT
+		);
+
+		CREATE TABLE IF NOT EXISTS staff_warnings (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			reason TEXT NOT NULL,
+			by_id TEXT,
+			created_at INTEGER NOT NULL,
+			expires_at INTEGER NOT NULL,
+			revoked_at INTEGER,
+			revoked_by TEXT
+		);
+
+		CREATE INDEX IF NOT EXISTS staff_warnings_user ON staff_warnings (discord_id);
+
+		CREATE TABLE IF NOT EXISTS staff_flags (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			status TEXT NOT NULL DEFAULT 'open',
+			message_id TEXT,
+			decided_by TEXT,
+			created_at INTEGER NOT NULL,
+			decided_at INTEGER
+		);
+
+		CREATE TABLE IF NOT EXISTS staff_time (
+			discord_id TEXT NOT NULL,
+			week INTEGER NOT NULL,
+			seconds INTEGER NOT NULL DEFAULT 0,
+			last_tick INTEGER,
+			PRIMARY KEY (discord_id, week)
+		);
+
+		CREATE TABLE IF NOT EXISTS staff_events (
+			operation_id INTEGER NOT NULL,
+			discord_id TEXT NOT NULL,
+			role TEXT NOT NULL,
+			at INTEGER NOT NULL,
+			PRIMARY KEY (operation_id, discord_id)
+		);
+
+		CREATE TABLE IF NOT EXISTS staff_voids (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			ticket_id INTEGER,
+			roblox_id INTEGER,
+			at INTEGER NOT NULL
+		);
+
+		CREATE TABLE IF NOT EXISTS staff_apps (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			roblox_id INTEGER,
+			roblox_name TEXT,
+			answers TEXT NOT NULL,
+			status TEXT NOT NULL DEFAULT 'draft',
+			votes TEXT NOT NULL DEFAULT '[]',
+			reviewer_id TEXT,
+			reason TEXT,
+			review_message_id TEXT,
+			interview_channel_id TEXT,
+			created_at INTEGER NOT NULL,
+			submitted_at INTEGER,
+			decided_at INTEGER
+		);
+
+		CREATE INDEX IF NOT EXISTS staff_apps_user ON staff_apps (discord_id, status);
+
 		CREATE TABLE IF NOT EXISTS maps (
 			place_id INTEGER PRIMARY KEY,
 			name TEXT NOT NULL,
@@ -330,6 +410,7 @@ function open(file) {
 	addColumn(db, "actions", "data TEXT");
 	addColumn(db, "requisitions", "items TEXT");
 	addColumn(db, "requisitions", "wanted TEXT");
+	addColumn(db, "operations", "host_roblox INTEGER");
 	return db;
 }
 

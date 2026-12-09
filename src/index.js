@@ -30,6 +30,9 @@ const { Maps } = require("./services/maps");
 const { GameCommands } = require("./services/gameCommands");
 const { Callsigns } = require("./services/callsigns");
 const { Eyes } = require("./services/eyes");
+const { Staff } = require("./services/staff");
+const { StaffApps } = require("./services/staffApps");
+const staffTeam = require("./discord/staffTeam");
 const { createFrontline } = require("./discord/frontline");
 const { syncNickname } = require("./discord/nicknames");
 const { syncRoles } = require("./discord/autoRoles");
@@ -88,6 +91,8 @@ const ctx = {
 	gameCommands: new GameCommands(db),
 	callsigns: new Callsigns(db),
 	eyes: new Eyes(db),
+	staff: new Staff(db, { warningDays: config.Staff.WarningDays, maxWarnings: config.Staff.MaxWarnings, trialDays: config.Staff.TrialDays }),
+	staffApps: new StaffApps(db, { cooldownDays: config.Staff.ApplyCooldownDays }),
 };
 ctx.frontline = createFrontline(ctx);
 ctx.boards = createBoards(ctx);
@@ -201,6 +206,14 @@ client.once(Events.ClientReady, async () => {
 	// Patreon supporters into the group
 	ctx.supporters.start();
 
+	// the staff team: time list, weekly report, trial reviews, and everyone's roles checked
+	staffTeam.start(ctx);
+	(async () => {
+		for (const member of ctx.staff.all()) {
+			await staffTeam.syncRoles(ctx, member.discord_id).catch(() => {});
+		}
+	})();
+
 	// the live servers list in the front line channel
 	if (config.Channels.Frontline) {
 		ctx.frontline.start();
@@ -259,6 +272,8 @@ client.on(Events.ChannelCreate, (channel) => bans.onChannelCreate(channel));
 client.on(Events.GuildCreate, (guild) => registerEverywhere(guild));
 client.on(Events.GuildMemberAdd, (member) => {
 	bans.onMemberJoin(ctx, member);
+	// staff get their roles in whichever server they join (new staff arriving in the staff server)
+	staffTeam.onJoin(ctx, member).catch((error) => console.warn(`[Staff] ${error.message}`));
 	// their nickname follows their character here too
 	const link = ctx.links.get(member.id);
 	const character = link && ctx.characters.get(link.roblox_id);

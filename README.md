@@ -50,6 +50,29 @@ The Spearhead Discord bot. It handles:
 
 Applications show up in the review channel with **Accept** and **Deny** buttons. Anyone with the Moderator, Admin or Developer role (or Discord Administrator) can review. Only the first click counts.
 
+## Staff team
+
+The bot keeps the staff team: ranks Trial Mod, Mod, Admin, Vice Head and Head. It gives the roles in the main server, the staff server and the squadron server, and the permissions in game (the game asks the bot when someone joins). Settings are under `Staff` in `src/config.js`.
+
+| Command | What it does |
+|---|---|
+| `/staff profile [user]` | Rank, time this week and all time, events hosted / present, voids, warnings |
+| `/staff list` | Everyone on the team |
+| `/staff set user rank` | Vice Head and up: add someone or change their rank. Use this once for everyone already on staff |
+| `/staff lore user on/off` | Vice Head and up: lore commands in game (`;glitchspecial`, `;nuke`, `;awaken`, `;endpd`, lore talents) |
+| `/staff warn user reason` | Admin and up, on staff below them. 2 at most, each runs out after 30 days. Going over asks Head / Vice to Remove or Keep |
+| `/staff unwarn user [warning]` | Vice Head and up: takes a warning back |
+| `/staff remove user [reason]` | Vice Head and up: roles, staff server and in-game permissions gone |
+| `/staff report` | Head: post the weekly time report now and start a new week |
+| `/staffapps open / close / panel` | Vice Head and up: staff applications, and the Apply for Staff button |
+
+- **Applications**: two-page form, reviewed in the staff app logs channel. Admins press **Vote Yes**, Head / Vice **Approve**, **Deny** or **Interview** (a private channel). Approved people become Trial Mods, get a one-time invite to the staff server by DM and their roles when they join.
+- **Time**: every minute the game reports staff on the Staff slot who aren't idle (no input for 5 minutes). The time logs channel has a live list; Sunday 20:00 (Berlin) it posts the week with a ping and warns anyone under 2 hours (not on leave, not Head / Vice, not new that week).
+- **Event logs**: when an event ends, who hosted it and which staff were on the Staff slot.
+- **Voids**: Mods and up accept death appeals; a Trial Mod pressing Accept asks a Mod instead. Every void is logged in the void logs channel.
+- **Trial review**: a week after joining, a Trial Mod's stats are posted in the staff app logs channel with Promote / Extend / Remove.
+- The bot needs to be in the staff server with **Manage Roles**, **Kick Members** and **Create Invite**, and its role above the staff roles in every server.
+
 ## Settings
 
 - Secrets and channel IDs go in `.env` (copy `.env.example`). **Never upload `.env`.**
