@@ -3,11 +3,48 @@ const { now } = require("../core/database");
 
 // Links Discord accounts to Roblox accounts.
 // The player puts a code in their Roblox profile "About", the bot checks it, done.
+// Roblox filters what others see of an About (numbers and unusual words come out as ####, and
+// under-13 accounts only keep plain dictionary words), so the code is only plain everyday words.
 const WORDS = [
-	"spearhead", "juggernaut", "anchor", "reaper", "sector", "eastern", "front",
-	"legion", "handler", "processor", "scavenger", "undertaker", "laughing", "fox",
-	"gunslinger", "snow", "witch", "republic", "giad", "ninety", "sixth", "raid",
+	"apple", "river", "stone", "cloud", "green", "orange", "tiger", "rabbit", "summer", "winter",
+	"forest", "ocean", "pencil", "garden", "yellow", "purple", "silver", "rocket", "planet", "candle",
+	"window", "pillow", "butter", "castle", "mountain", "pizza", "happy", "blue", "flower", "turtle",
+	"banana", "cookie", "bridge", "island", "rainbow", "puppy", "kitten", "sunny", "honey", "lemon",
 ];
+
+// lower case, just letters, digits and # (what filtered words turn into), single spaces
+function words(text) {
+	return String(text ?? "")
+		.toLowerCase()
+		.replace(/[^a-z0-9#]+/g, " ")
+		.trim()
+		.split(" ")
+		.filter(Boolean);
+}
+
+// Is the code in the About? A word Roblox hid behind #### still counts, as long as most of
+// the code came through as written.
+function hasCode(about, code) {
+	const have = words(about);
+	const want = words(code);
+	for (let start = 0; start + want.length <= have.length; start++) {
+		let exact = 0;
+		let ok = true;
+		for (let i = 0; i < want.length; i++) {
+			const word = have[start + i];
+			if (word === want[i]) {
+				exact += 1;
+			} else if (!/^#+$/.test(word)) {
+				ok = false;
+				break;
+			}
+		}
+		if (ok && exact >= Math.min(2, want.length)) {
+			return true;
+		}
+	}
+	return false;
+}
 
 class Links {
 	constructor(db, roblox, { codeMinutes = 30 } = {}) {
@@ -30,7 +67,7 @@ class Links {
 
 	makeCode() {
 		const pick = () => WORDS[crypto.randomInt(WORDS.length)];
-		return `${pick()} ${pick()} ${pick()} ${crypto.randomInt(100, 1000)}`;
+		return `${pick()} ${pick()} ${pick()} ${pick()}`;
 	}
 
 	// Step 1: player gives their Roblox username, gets a code
@@ -68,9 +105,20 @@ class Links {
 		if (!user) {
 			return { ok: false, reason: "That Roblox account doesn't exist anymore." };
 		}
-		const about = user.description.toLowerCase().replace(/\s+/g, " ");
-		if (!about.includes(pending.code.toLowerCase())) {
-			return { ok: false, reason: `The code isn't in **${user.name}**'s About yet. Save it on Roblox, then try again.` };
+		if (!hasCode(user.description, pending.code)) {
+			// what Roblox shows everyone else, so they can see if it was saved or filtered
+			const seen = user.description.trim().replace(/`/g, "'").slice(0, 200);
+			const filtered = seen.includes("#");
+			return {
+				ok: false,
+				reason: [
+					`The code isn't in **${user.name}**'s About yet.`,
+					seen ? `Roblox shows it as: \`${seen}\`` : "Roblox shows the About as empty.",
+					filtered
+						? "Roblox hid part of it with ####. Press **Verify** again for a new code and type it exactly, nothing else around it."
+						: "Make sure you pressed **Save** on Roblox. It can take a minute to show up, then press **Check** again.",
+				].join("\n"),
+			};
 		}
 		const owner = this.getByRoblox(user.id);
 		if (owner && owner.discord_id !== discordId) {
@@ -89,4 +137,4 @@ class Links {
 	}
 }
 
-module.exports = { Links };
+module.exports = { Links, hasCode };

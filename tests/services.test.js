@@ -160,3 +160,17 @@ test("a Roblox error on one player doesn't stop the others", async () => {
 	assert.equal(applications.get(a.id).group_status, "waiting");
 	assert.equal(applications.get(b.id).group_status, "joined");
 });
+
+test("verification still works when Roblox hides part of the code with ####", async () => {
+	const { hasCode } = require("../src/services/links");
+	assert.equal(hasCode("Hi! apple, river - stone. cloud", "apple river stone cloud"), true);
+	assert.equal(hasCode("apple river #### cloud", "apple river stone cloud"), true);
+	// the old codes ended in a number, which Roblox often hides
+	assert.equal(hasCode("spearhead legion fox ###", "spearhead legion fox 512"), true);
+	assert.equal(hasCode("#### #### #### ###", "spearhead legion fox 512"), false);
+	assert.equal(hasCode("apple river cloud", "apple river stone cloud"), false);
+	assert.equal(hasCode("", "apple river stone cloud"), false);
+	// new codes are just plain words
+	const { Links } = require("../src/services/links");
+	assert.match(new Links(null, null).makeCode(), /^[a-z]+ [a-z]+ [a-z]+ [a-z]+$/);
+});
