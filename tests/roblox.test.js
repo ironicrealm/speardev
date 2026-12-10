@@ -59,3 +59,26 @@ test("missing users come back as null", async () => {
 	const api = new RobloxApi({ apiKey: "KEY", groupId: 9, fetch });
 	assert.equal(await api.getUser(1), null);
 });
+
+test("the About comes from Open Cloud when the old users endpoint leaves it out", async () => {
+	const calls = [];
+	const fetch = async (url, options) => {
+		calls.push([url, options.headers["x-api-key"] ?? null]);
+		const body = url.includes("/cloud/v2/users/")
+			? { id: "100", name: "Shin", about: "apple river stone cloud" }
+			: { id: 100, name: "Shin", displayName: "Shin", created: "2019-01-01T00:00:00Z" };
+		return { status: 200, ok: true, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+	};
+	const api = new RobloxApi({ apiKey: "key", groupId: 1, fetch });
+	const user = await api.getUser(100);
+	assert.equal(user.description, "apple river stone cloud");
+	assert.equal(calls[1][1], "key");
+
+	// Open Cloud refusing just means no About
+	const refusing = new RobloxApi({
+		apiKey: "key",
+		groupId: 1,
+		fetch: async (url) => ({ status: url.includes("cloud") ? 403 : 200, ok: !url.includes("cloud"), headers: { get: () => null }, text: async () => JSON.stringify({ id: 100, name: "Shin" }) }),
+	});
+	assert.equal((await refusing.getUser(100)).description, "");
+});

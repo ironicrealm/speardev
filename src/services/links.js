@@ -113,7 +113,7 @@ class Links {
 				ok: false,
 				reason: [
 					`The code isn't in **${user.name}**'s About yet.`,
-					seen ? `Roblox shows it as: \`${seen}\`` : "Roblox shows the About as empty.",
+					seen ? `Roblox shows it as: \`${seen}\`` : "Roblox didn't give the bot any About text for this account.",
 					filtered
 						? "Roblox hid part of it with ####. Press **Verify** again for a new code and type it exactly, nothing else around it."
 						: "Make sure you pressed **Save** on Roblox. It can take a minute to show up, then press **Check** again.",

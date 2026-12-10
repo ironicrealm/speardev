@@ -57,21 +57,39 @@ class RobloxApi {
 	}
 
 	async getUser(userId) {
+		let user;
 		try {
-			const user = await this.request(`${USERS}/users/${userId}`);
-			return {
-				id: user.id,
-				name: user.name,
-				displayName: user.displayName,
-				description: user.description ?? "",
-				created: user.created,
-				banned: user.isBanned === true,
-			};
+			user = await this.request(`${USERS}/users/${userId}`);
 		} catch (error) {
 			if (error.status === 404) {
 				return null;
 			}
 			throw error;
+		}
+		// Roblox stopped sending other people's About on this endpoint (August 2026),
+		// so it comes from Open Cloud instead (the group API key can read it)
+		let description = user.description ?? "";
+		if (!description) {
+			description = await this.getAbout(userId);
+		}
+		return {
+			id: user.id,
+			name: user.name,
+			displayName: user.displayName,
+			description,
+			created: user.created,
+			banned: user.isBanned === true,
+		};
+	}
+
+	// a user's About from Open Cloud ("" if Roblox won't give it)
+	async getAbout(userId) {
+		try {
+			const user = await this.request(`${OPEN_CLOUD}/users/${userId}`, { cloud: true });
+			return user?.about ?? "";
+		} catch (error) {
+			console.warn(`[Roblox] Couldn't read the About of ${userId} from Open Cloud: ${error.message}`);
+			return "";
 		}
 	}
 
