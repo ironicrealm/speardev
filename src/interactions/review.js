@@ -1,4 +1,5 @@
 const config = require("../config");
+const { waveLog } = require("../discord/waves");
 const ui = require("../discord/ui");
 const { EPHEMERAL, isStaff, dm, log } = require("../discord/helpers");
 
@@ -48,6 +49,7 @@ async function accept(interaction, ctx) {
 		].join("\n")
 	);
 	await log(ctx.client, `✅ <@${interaction.user.id}> accepted **${app.roblox_name}** (<@${app.discord_id}>), application #${app.id}`);
+	await waveLog(ctx, `🌊 <@${interaction.user.id}> waved **${app.roblox_name}** (<@${app.discord_id}>), application #${app.id}`);
 
 	let state = "waiting";
 	try {

@@ -67,6 +67,11 @@ class Applications {
 		this.db.prepare("UPDATE applications SET group_status = ? WHERE id = ?").run(groupStatus, id);
 	}
 
+	// someone unwaved: no longer let into the group or counted as active (they can apply again)
+	markInactiveRoblox(robloxId) {
+		return this.db.prepare("UPDATE applications SET group_status = 'inactive' WHERE roblox_id = ? AND status = 'accepted'").run(robloxId).changes;
+	}
+
 	waitingForGroup() {
 		return this.db.prepare("SELECT * FROM applications WHERE group_status = 'waiting' ORDER BY id").all().map(parse);
 	}

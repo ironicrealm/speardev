@@ -41,9 +41,11 @@ The Spearhead Discord bot. It handles:
 | `/loa request days reason` | Anyone: ask for a leave of absence. `/loa end` ends it early, `/loa list` (staff) shows who is on leave |
 | `/activity start hours [note]` | Posts a roll call here, pinging @Waved. `/activity end` closes it early, `/activity status` shows the count |
 | `/inactivity enable / disable / status / preview` | The automatic 7-day rule. **Off by default**: turn it on once the game is out. `preview` shows who would be warned or removed without doing anything |
-| `/wave open name:Wave 3` | Opens a wave (the Apply button turns on) |
-| `/wave close` | Closes the wave (shows how many were accepted / denied / still waiting) |
-| `/wave status` | Shows the current wave and its numbers |
+| `/waves open name:Wave 3` | Opens a wave (the Apply button turns on) |
+| `/waves close` | Closes the wave (shows how many were accepted / denied / still waiting) |
+| `/waves status` | Shows the current wave and its numbers |
+| `/wave roblox` | Waves someone straight away: their group join request is accepted (now, or when they send it) and they get the Waved rank. Logged in the wave logs channel |
+| `/unwave roblox [reason]` | Moves a Waved member to Inactive and takes the Waved role. Logged in the wave logs channel |
 | `/whois` | Who a member or Roblox account is linked to, and their application status |
 | `/unlink` | Removes someone's link so they can verify again |
 | `/update` | Anyone: fixes your Verified / Waved roles from your group rank. `/update member:@x` (staff) does it for someone else, `/update everyone:True` (staff) checks every linked member at once |
@@ -76,6 +78,7 @@ The bot keeps the staff team: ranks Trial Mod, Mod, Admin, Vice Head and Head. I
 - **Trial review**: a week after joining, a Trial Mod's stats are posted in the staff app logs channel with Promote / Extend / Remove.
 - **Staff shop**: points for closing or deciding a ticket (5), each hour on the Staff slot (10, paid at the weekly report), reaching the weekly hours (20), hosting an event (25) and being there when one ends (10). The shop channel has the panel: hair colour change, appearance change (an Admin does it), custom eyes, talent hands (7 a week) and attribute resets. Game items arrive on their character (Default slot) next time they play it; a failed delivery refunds. Purchases and appearance requests (Done / Refund) go to the command logs channel. Prices and limits are in `Staff.Shop` in `src/config.js`.
 - **Names in the staff server**: `Username [Rank]` with their Roblox username (Discord username until they verify). Character nicknames don't apply there. Set when the bot starts, when their rank changes and when they join.
+- **Wave logs**: the wave logs channel in the staff server shows who waved who (accepted applications and `/wave`) and who was moved to Inactive (`/unwave` and the inactivity rules).
 - **Event requests**: staff press **Request an event** in the event requests channel (name, what happens, what they need). Admins and up **Accept**, **Accept with changes** or **Deny** (not their own); every decision moves to the accepted events channel (the request is removed) and the host gets a DM.
 - **Command guide**: the commands channel in the staff server keeps every game command by topic and rank, plus the bot's commands. Game servers send their list when they start, so it stays up to date by itself.
 - The bot needs to be in the staff server with **Manage Roles**, **Kick Members** and **Create Invite**, and its role above the staff roles in every server.
@@ -144,7 +147,7 @@ pm2 save
 pm2 startup              # run the command it prints
 ```
 
-Then in Discord: go to the applications channel, run `/setup`, and open a wave with `/wave open`.
+Then in Discord: go to the applications channel, run `/setup`, and open a wave with `/waves open`.
 
 ### 5. Connect the game (PD logs, deaths, deployment alerts)
 

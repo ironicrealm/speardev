@@ -110,6 +110,11 @@ ctx.groupSync = new GroupSync(applications, roblox, {
 	wavedName: config.Group.WavedName,
 	inactiveRank: config.Group.InactiveRank,
 	async onJoined(app) {
+		// waved with /wave without a linked Discord account: nothing to do on Discord
+		if (!app.discord_id) {
+			await log(client, `👥 **${app.roblox_name}** is now in the group`);
+			return;
+		}
 		const guild = await client.guilds.fetch(config.GuildId).catch(() => null);
 		if (guild) {
 			await giveRole(guild, app.discord_id, config.WavedRole);

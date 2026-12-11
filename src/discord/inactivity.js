@@ -2,6 +2,7 @@ const config = require("../config");
 const activityUi = require("./activityUi");
 const { dm, isStaff, log } = require("./helpers");
 const { tierOfRoles } = require("./supporters");
+const { waveLog } = require("./waves");
 
 // Roll calls closing, the 7-day rule, and moving people to Inactive.
 
@@ -9,10 +10,10 @@ async function mainGuild(ctx) {
 	return ctx.client.guilds.fetch(config.GuildId).catch(() => null);
 }
 
-// Moves someone to the Inactive rank and takes their Waved role
-async function removeMember(ctx, { discordId, robloxId, robloxName }, why) {
-	let group = "not linked";
-	if (robloxId) {
+// Moves someone to the Inactive rank and takes their Waved role. by: the staff member who did it (none = automatic)
+async function removeMember(ctx, { discordId, robloxId, robloxName }, why, { by = null, group: done = null } = {}) {
+	let group = done ?? "not linked";
+	if (robloxId && !done) {
 		group = await ctx.groupSync.demote(robloxId).catch((error) => `group error: ${error.message}`);
 	}
 	const guild = await mainGuild(ctx);
@@ -22,6 +23,8 @@ async function removeMember(ctx, { discordId, robloxId, robloxName }, why) {
 		await member.roles.remove(role, why).catch(() => {});
 	}
 	ctx.activity.markInactive(discordId);
+	const name = `**${robloxName ?? "unlinked"}** (<@${discordId}>)`;
+	await waveLog(ctx, by ? `⬇️ <@${by}> unwaved ${name}: ${why} (${group})` : `⬇️ ${name} moved to Inactive: ${why} (${group})`);
 	await dm(
 		ctx.client,
 		discordId,

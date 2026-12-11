@@ -52,6 +52,8 @@ module.exports = {
 			Shop: "1580751976713420970",
 			// event requests (panel + requests), accepted events, and live hosting posts
 			EventRequests: "1580735450459672586",
+			// who waved (and unwaved) who
+			WaveLogs: "1580982494029947091",
 			ApprovedEvents: "1580974870810988634",
 			Hosting: "1580974963685462086",
 			// purchases and Request items for an Admin to do
