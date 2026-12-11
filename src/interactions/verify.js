@@ -2,6 +2,7 @@ const { EmbedBuilder } = require("discord.js");
 const config = require("../config");
 const ui = require("../discord/ui");
 const { EPHEMERAL, giveRole } = require("../discord/helpers");
+const staffTeam = require("../discord/staffTeam");
 
 // Verify button -> username form -> code -> Check button
 
@@ -27,6 +28,10 @@ async function check(interaction, ctx) {
 		return;
 	}
 	await giveRole(interaction.guild, interaction.user.id, config.VerifiedRole);
+	// staff: their staff server name uses the Roblox username now
+	if (ctx.staff.active(interaction.user.id)) {
+		staffTeam.syncRoles(ctx, interaction.user.id).catch(() => {});
+	}
 	const embed = new EmbedBuilder()
 		.setColor(config.Colors.Accepted)
 		.setTitle("Verified")

@@ -113,7 +113,34 @@ async function syncRoles(ctx, discordId) {
 			console.warn(`[Staff] Roles for ${discordId} in ${guild.name}: ${error.message}`);
 		}
 	}
+	await staffNickname(ctx, discordId);
 	return changed;
+}
+
+// in the staff server: "Username [Rank]" (their Roblox username, or their Discord one if not linked)
+function staffNicknameFor(username, rank) {
+	const tag = ` [${ui.rankName(rank)}]`;
+	return `${username.slice(0, 32 - tag.length).trimEnd()}${tag}`;
+}
+
+async function staffNickname(ctx, discordId) {
+	const record = ctx.staff.active(discordId);
+	const guild = ctx.client.guilds.cache.get(S.Server);
+	if (!record || !guild || guild.ownerId === discordId) {
+		return false;
+	}
+	const member = await guild.members.fetch(discordId).catch(() => null);
+	if (!member) {
+		return false;
+	}
+	const username = ctx.links.get(discordId)?.roblox_name || member.user?.username || "Staff";
+	const nickname = staffNicknameFor(username, record.rank);
+	if (member.nickname === nickname) {
+		return false;
+	}
+	// fails for anyone ranked above the bot
+	await member.setNickname(nickname, "Staff team").catch((error) => console.warn(`[Staff] Nickname for ${discordId}: ${error.message}`));
+	return true;
 }
 
 // in game: their rank and lore access, for the next server they're in (and right away if they're in one)
@@ -402,6 +429,7 @@ function start(ctx) {
 
 module.exports = {
 	rankOf,
+	staffNicknameFor,
 	need,
 	above,
 	syncRoles,

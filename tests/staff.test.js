@@ -168,3 +168,12 @@ test("staff points: earned, spent in one go, limits per week, refunds", () => {
 	assert.equal(points.take("d1", 500, "oops"), 110);
 	assert.equal(points.balance("d1"), 0);
 });
+
+test("staff server names: Username [Rank], kept to 32 characters", () => {
+	const { staffNicknameFor } = require("../src/discord/staffTeam");
+	assert.equal(staffNicknameFor("thatguyironic", 5), "thatguyironic [Head]");
+	assert.equal(staffNicknameFor("Raiden", 1), "Raiden [Trial Mod]");
+	const long = staffNicknameFor("averyveryverylongrobloxusername", 4);
+	assert.ok(long.length <= 32);
+	assert.ok(long.endsWith(" [Vice Head]"));
+});

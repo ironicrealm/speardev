@@ -2,6 +2,8 @@
 // (the letter is their squadron), just their Roblox username when they have none.
 // In every server the bot is in, including the squad servers.
 
+const config = require("../config");
+
 const MAX = 32;
 
 function squadLetter(squadron) {
@@ -29,8 +31,8 @@ async function syncNickname(client, discordId, character) {
 	let changed = 0;
 	for (const guild of client.guilds.cache.values()) {
 		try {
-			// Discord never lets bots rename the server owner
-			if (guild.ownerId === discordId) {
+			// Discord never lets bots rename the server owner; the staff server has its own names (staffTeam)
+			if (guild.ownerId === discordId || guild.id === config.Staff?.Server) {
 				continue;
 			}
 			const member = await guild.members.fetch(discordId);
