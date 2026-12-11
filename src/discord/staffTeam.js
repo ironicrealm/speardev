@@ -3,6 +3,7 @@ const config = require("../config");
 const ui = require("./staffUi");
 const { dm, log, logTo } = require("./helpers");
 const { nextWeekly } = require("../core/when");
+const shop = require("./staffShop");
 
 // The staff team on Discord: ranks and roles in every server, permissions in game, warnings and
 // removals, the weekly time list, event and void logs, and the trial review after a week.
@@ -231,6 +232,7 @@ function stats(ctx, record) {
 		robloxId: link?.roblox_id ?? null,
 		robloxName: link?.roblox_name ?? null,
 		loa: ctx.loas.activeFor(record.discord_id),
+		points: ctx.points ? ctx.points.balance(record.discord_id) : null,
 	};
 }
 
@@ -297,6 +299,7 @@ async function weeklyReport(ctx) {
 		}
 	}
 	await send(ctx, S.Channels.Time, ui.weeklyReport(board, weekStart, warned, excused, S.Roles.StaffServer.All));
+	shop.payWeek(ctx, board);
 	for (const id of warned) {
 		const had = ui.hours(board.find((m) => m.discord_id === id)?.seconds ?? 0);
 		await warn(ctx, id, `Under ${S.WeeklyHours} hours of staffing this week (${had}).`, null);
@@ -313,12 +316,16 @@ async function eventEnded(ctx, operation, staffRobloxIds) {
 	const host = operation.host_roblox ? ctx.links.getByRoblox(operation.host_roblox) : null;
 	if (host && ctx.staff.active(host.discord_id)) {
 		ctx.staff.noteEvent(operation.id, host.discord_id, "host");
+		shop.award(ctx, host.discord_id, S.Points.Host, `Hosted event #${operation.id}`);
 	}
 	const present = [];
 	for (const robloxId of staffRobloxIds) {
 		const link = ctx.links.getByRoblox(robloxId);
 		if (link && ctx.staff.active(link.discord_id)) {
 			ctx.staff.noteEvent(operation.id, link.discord_id, "present");
+			if (link.discord_id !== host?.discord_id) {
+				shop.award(ctx, link.discord_id, S.Points.Present, `At event #${operation.id}`);
+			}
 			present.push(`<@${link.discord_id}>`);
 		}
 	}

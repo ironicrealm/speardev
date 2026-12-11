@@ -134,3 +134,37 @@ test("the weekly report lands on Sunday 20:00 Berlin time", () => {
 	const summer = new Date(nextWeekly(0, 20, 0, "Europe/Berlin", Date.parse("2026-07-01T12:00:00Z")));
 	assert.equal(summer.toISOString(), "2026-07-05T18:00:00.000Z");
 });
+
+test("staff points: earned, spent in one go, limits per week, refunds", () => {
+	const db = database.open(":memory:");
+	const { StaffPoints } = require("../src/services/staffPoints");
+	const points = new StaffPoints(db);
+	const item = { Id: "talentpoint", Name: "Talent point", Price: 100, Game: true };
+	assert.equal(points.balance("d1"), 0);
+	assert.equal(points.buy("d1", item), null);
+
+	points.add("d1", 60, "Ticket #1");
+	points.add("d1", 50, "Hosted");
+	assert.equal(points.balance("d1"), 110);
+	const bought = points.buy("d1", item);
+	assert.equal(bought.status, "queued");
+	assert.equal(points.balance("d1"), 10);
+	assert.equal(points.bought("d1", "talentpoint"), 1);
+	assert.equal(points.buy("d1", item), null);
+
+	// delivered, then a second settle does nothing
+	assert.equal(points.settle(bought.id, "done").status, "done");
+	assert.equal(points.settle(bought.id, "done"), null);
+	assert.equal(points.refund(bought.id), null);
+
+	// a failed one comes back, and doesn't count toward limits
+	points.add("d1", 100, "More");
+	const second = points.buy("d1", item);
+	assert.equal(points.refund(second.id).status, "refunded");
+	assert.equal(points.balance("d1"), 110);
+	assert.equal(points.bought("d1", "talentpoint"), 1);
+
+	// taking never goes below zero
+	assert.equal(points.take("d1", 500, "oops"), 110);
+	assert.equal(points.balance("d1"), 0);
+});

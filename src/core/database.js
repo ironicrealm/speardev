@@ -395,6 +395,34 @@ function open(file) {
 
 		CREATE INDEX IF NOT EXISTS staff_apps_user ON staff_apps (discord_id, status);
 
+		-- staff points: every gain and spend (amount is negative for spends)
+		CREATE TABLE IF NOT EXISTS staff_points (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			amount INTEGER NOT NULL,
+			reason TEXT NOT NULL,
+			by_id TEXT,
+			at INTEGER NOT NULL
+		);
+
+		CREATE INDEX IF NOT EXISTS staff_points_user ON staff_points (discord_id, at);
+
+		-- what staff bought in the shop. status: queued (waiting for the game), done, failed, requested, refunded
+		CREATE TABLE IF NOT EXISTS staff_purchases (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			item TEXT NOT NULL,
+			cost INTEGER NOT NULL,
+			status TEXT NOT NULL,
+			action_id INTEGER,
+			note TEXT,
+			handled_by TEXT,
+			at INTEGER NOT NULL,
+			done_at INTEGER
+		);
+
+		CREATE INDEX IF NOT EXISTS staff_purchases_user ON staff_purchases (discord_id, item, at);
+
 		CREATE TABLE IF NOT EXISTS maps (
 			place_id INTEGER PRIMARY KEY,
 			name TEXT NOT NULL,

@@ -65,12 +65,16 @@ The bot keeps the staff team: ranks Trial Mod, Mod, Admin, Vice Head and Head. I
 | `/staff remove user [reason]` | Vice Head and up: roles, staff server and in-game permissions gone |
 | `/staff report` | Head: post the weekly time report now and start a new week |
 | `/staffapps open / close / panel` | Vice Head and up: staff applications, and the Apply for Staff button |
+| `/staff points view [user]` | Someone's shop points and what they earned lately |
+| `/staff points give / take user amount reason` | Vice Head and up: points for anything else that helps (they get a DM) |
 
 - **Applications**: two-page form, reviewed in the staff app logs channel. Admins press **Vote Yes**, Head / Vice **Approve**, **Deny** or **Interview** (a private channel). Approved people become Trial Mods, get a one-time invite to the staff server by DM and their roles when they join.
 - **Time**: every minute the game reports staff on the Staff slot who aren't idle (no input for 5 minutes). The time logs channel has a live list; Sunday 20:00 (Berlin) it posts the week with a ping and warns anyone under 2 hours (not on leave, not Head / Vice, not new that week).
 - **Event logs**: when an event ends, who hosted it and which staff were on the Staff slot.
 - **Voids**: Mods and up accept death appeals; a Trial Mod pressing Accept asks a Mod instead. Every void is logged in the void logs channel.
 - **Trial review**: a week after joining, a Trial Mod's stats are posted in the staff app logs channel with Promote / Extend / Remove.
+- **Staff shop**: points for closing or deciding a ticket (5), each hour on the Staff slot (10, paid at the weekly report), reaching the weekly hours (20), hosting an event (25) and being there when one ends (10). The shop channel has the panel: hair colour change, appearance change (an Admin does it), custom eyes, talent points, talent hands and attribute resets, with weekly limits on the progression ones. Game items arrive on their character (Default slot) next time they play it; a failed delivery refunds. Purchases and appearance requests (Done / Refund) go to the command logs channel. Prices and limits are in `Staff.Shop` in `src/config.js`.
+- **Command guide**: the commands channel in the staff server keeps every game command by topic and rank, plus the bot's commands. Game servers send their list when they start, so it stays up to date by itself.
 - The bot needs to be in the staff server with **Manage Roles**, **Kick Members** and **Create Invite**, and its role above the staff roles in every server.
 
 ## Settings

@@ -49,6 +49,9 @@ module.exports = {
 			Time: "1580283053417300148",
 			Events: "1580283069015916564",
 			Voids: "1580284892900753458",
+			Shop: "1580751976713420970",
+			// purchases and Request items for an Admin to do
+			ShopLog: "1579992829692870808",
 		},
 		// roles per rank (index 1 Trial Mod .. 5 Head) in each server, plus what every staff member gets
 		Roles: {
@@ -70,6 +73,25 @@ module.exports = {
 		BoardMinutes: 5,
 		// most a single duty report from a game server can count (seconds)
 		MaxTick: 120,
+
+		// staff points, spent in the shop
+		Points: {
+			Ticket: 5, // a ticket closed or decided
+			Hour: 10, // each hour on the Staff slot, paid at the weekly report
+			WeekDone: 20, // reaching the weekly hours
+			Host: 25, // hosting an event
+			Present: 10, // on the Staff slot when an event ends
+		},
+		// the shop. Game items reach their character in game (Default slot); Request items are done by an Admin.
+		// PerWeek: most one person can buy in a week (progression stays slow)
+		Shop: [
+			{ Id: "haircolour", Name: "Hair colour change", Emoji: "💇", Price: 40, Game: true, Description: "Skip the wait at the wardrobe and change your hair colour now." },
+			{ Id: "appearance", Name: "Appearance change", Emoji: "🪞", Price: 150, Request: true, PerWeek: 1, Description: "Change your character's face or hair style. An Admin sorts it with you." },
+			{ Id: "eyes", Name: "Custom eyes", Emoji: "👁️", Price: 450, Game: true, Once: true, Description: "Unlocks custom eyes for good, normally a SPEARHEAD +++ perk." },
+			{ Id: "talentpoint", Name: "Talent point", Emoji: "✨", Price: 100, Game: true, PerWeek: 2, Progress: true, Description: "One talent point for your character." },
+			{ Id: "hand", Name: "Talent hand", Emoji: "🃏", Price: 250, Game: true, PerWeek: 1, Progress: true, Description: "One free hand of talent cards, like the Patreon hands." },
+			{ Id: "respec", Name: "Attribute reset", Emoji: "🔄", Price: 300, Game: true, PerWeek: 1, Progress: true, Description: "Refunds all your attribute and skill points to spend again." },
+		],
 	},
 
 	// Staff application form, two pages of up to five questions

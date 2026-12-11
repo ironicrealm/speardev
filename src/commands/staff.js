@@ -2,7 +2,8 @@ const { SlashCommandBuilder } = require("discord.js");
 const config = require("../config");
 const team = require("../discord/staffTeam");
 const ui = require("../discord/staffUi");
-const { EPHEMERAL } = require("../discord/helpers");
+const shop = require("../discord/staffShop");
+const { EPHEMERAL, dm, logTo } = require("../discord/helpers");
 
 // /staff: the staff team. Profiles and the list for any staff member, the rest by rank.
 
@@ -62,12 +63,44 @@ module.exports = {
 				.addUserOption((o) => userOption(o))
 				.addStringOption((o) => o.setName("reason").setDescription("Why (sent to them)").setMaxLength(500))
 		)
-		.addSubcommand((sub) => sub.setName("report").setDescription("Post this week's time report now and start a new week (Head)")),
+		.addSubcommand((sub) => sub.setName("report").setDescription("Post this week's time report now and start a new week (Head)"))
+		.addSubcommandGroup((group) =>
+			group
+				.setName("points")
+				.setDescription("Staff shop points")
+				.addSubcommand((sub) =>
+					sub
+						.setName("view")
+						.setDescription("Someone's points and what they earned lately")
+						.addUserOption((o) => o.setName("user").setDescription("Who (you if left out)"))
+				)
+				.addSubcommand((sub) =>
+					sub
+						.setName("give")
+						.setDescription("Give points for good work (Vice Head and up)")
+						.addUserOption((o) => userOption(o))
+						.addIntegerOption((o) => o.setName("amount").setDescription("How many").setRequired(true).setMinValue(1).setMaxValue(1000))
+						.addStringOption((o) => o.setName("reason").setDescription("What for (they see it)").setRequired(true).setMaxLength(200))
+				)
+				.addSubcommand((sub) =>
+					sub
+						.setName("take")
+						.setDescription("Take points away (Vice Head and up)")
+						.addUserOption((o) => userOption(o))
+						.addIntegerOption((o) => o.setName("amount").setDescription("How many").setRequired(true).setMinValue(1).setMaxValue(10000))
+						.addStringOption((o) => o.setName("reason").setDescription("Why (they see it)").setRequired(true).setMaxLength(200))
+				)
+		),
 
 	async run(interaction, ctx) {
 		const sub = interaction.options.getSubcommand();
 		const me = interaction.user.id;
 		const target = interaction.options.getUser("user");
+
+		if (interaction.options.getSubcommandGroup?.(false) === "points") {
+			await points(interaction, ctx, sub, me, target);
+			return;
+		}
 
 		if (sub === "profile") {
 			const id = target?.id ?? me;
@@ -197,3 +230,40 @@ module.exports = {
 		}
 	},
 };
+
+// /staff points view / give / take
+async function points(interaction, ctx, sub, me, target) {
+	if (sub === "view") {
+		const id = target?.id ?? me;
+		if (!ctx.staff.active(id)) {
+			await interaction.reply({ content: `<@${id}> isn't on the staff team.`, flags: EPHEMERAL, allowedMentions: { parse: [] } });
+			return;
+		}
+		await interaction.reply({ ...shop.wallet(ctx, id), content: id === me ? undefined : `<@${id}>`, flags: EPHEMERAL, allowedMentions: { parse: [] } });
+		return;
+	}
+	if (!(await team.need(ctx, interaction, 4, `${sub} points`))) {
+		return;
+	}
+	if (!ctx.staff.active(target.id)) {
+		await interaction.reply({ content: "They aren't on the staff team.", flags: EPHEMERAL });
+		return;
+	}
+	if (target.id === me) {
+		await interaction.reply({ content: "You can't change your own points.", flags: EPHEMERAL });
+		return;
+	}
+	const amount = interaction.options.getInteger("amount");
+	const reason = interaction.options.getString("reason");
+	let changed = amount;
+	if (sub === "give") {
+		ctx.points.add(target.id, amount, reason, me);
+	} else {
+		changed = ctx.points.take(target.id, amount, reason, me);
+	}
+	const balance = ctx.points.balance(target.id);
+	const sign = sub === "give" ? "+" : "-";
+	await logTo(ctx.client, [config.Staff.Channels.ShopLog], `🪙 <@${me}> ${sub === "give" ? "gave" : "took"} ${changed} points ${sub === "give" ? "to" : "from"} <@${target.id}>: ${reason}`);
+	await dm(ctx.client, target.id, `🪙 ${sign}${changed} staff points: ${reason}\nYou have ${balance}.`);
+	await interaction.reply({ content: `${sign}${changed} points for <@${target.id}>. They have ${balance}.`, flags: EPHEMERAL, allowedMentions: { parse: [] } });
+}

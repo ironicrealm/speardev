@@ -32,6 +32,9 @@ const { Callsigns } = require("./services/callsigns");
 const { Eyes } = require("./services/eyes");
 const { Staff } = require("./services/staff");
 const { StaffApps } = require("./services/staffApps");
+const { StaffPoints } = require("./services/staffPoints");
+const staffShop = require("./discord/staffShop");
+const commandGuide = require("./discord/commandGuide");
 const staffTeam = require("./discord/staffTeam");
 const { createFrontline } = require("./discord/frontline");
 const { syncNickname } = require("./discord/nicknames");
@@ -93,6 +96,7 @@ const ctx = {
 	eyes: new Eyes(db),
 	staff: new Staff(db, { warningDays: config.Staff.WarningDays, maxWarnings: config.Staff.MaxWarnings, trialDays: config.Staff.TrialDays }),
 	staffApps: new StaffApps(db, { cooldownDays: config.Staff.ApplyCooldownDays }),
+	points: new StaffPoints(db),
 };
 ctx.frontline = createFrontline(ctx);
 ctx.boards = createBoards(ctx);
@@ -208,6 +212,10 @@ client.once(Events.ClientReady, async () => {
 
 	// the staff team: time list, weekly report, trial reviews, and everyone's roles checked
 	staffTeam.start(ctx);
+	staffShop.postPanel(ctx).catch((error) => console.warn(`[Shop] ${error.message}`));
+	// the command guide (the game part comes from game servers)
+	ctx.slashCommands = [...commands.values()].map((command) => command.data.toJSON());
+	commandGuide.refresh(ctx, ctx.slashCommands);
 	(async () => {
 		for (const member of ctx.staff.all()) {
 			await staffTeam.syncRoles(ctx, member.discord_id).catch(() => {});
@@ -249,7 +257,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 			}
 			return;
 		}
-		if (interaction.isButton() || interaction.isModalSubmit()) {
+		if (interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu?.()) {
 			const handler = handlerFor(interaction.customId);
 			if (handler) {
 				await handler(interaction, ctx);

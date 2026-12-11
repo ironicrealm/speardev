@@ -167,6 +167,9 @@ function profile(member, stats) {
 			{ name: "Roblox", value: stats.robloxName ? `[${stats.robloxName}](${profileLink(stats.robloxId)})` : "not linked (no in-game permissions)", inline: true },
 			{ name: "Leave", value: stats.loa ? `until <t:${stats.loa.ends_at}:D>` : "no", inline: true }
 		);
+	if (stats.points !== null && stats.points !== undefined) {
+		embed.addFields({ name: "Points", value: String(stats.points), inline: true });
+	}
 	const warnings = stats.warnings.length
 		? stats.warnings.map((w) => `**#${w.id}** ${clip(w.reason, 200)} — <t:${w.created_at}:D>, runs out <t:${w.expires_at}:R>`).join("\n")
 		: "none";

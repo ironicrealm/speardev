@@ -6,6 +6,8 @@ const { dm, log, logTo } = require("./helpers");
 const { syncNickname } = require("./nicknames");
 const { syncRoles } = require("./autoRoles");
 const team = require("./staffTeam");
+const shop = require("./staffShop");
+const guide = require("./commandGuide");
 
 // Turns what happens in the game into Discord posts:
 // deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity,
@@ -319,6 +321,11 @@ function createGameFeed(ctx) {
 				throw new Error("missing userId");
 			}
 			return team.gameRank(ctx, robloxId);
+		},
+
+		// A server's admin commands, for the command guide in the staff server
+		async commands(body) {
+			return { commands: guide.setGame(ctx, body.commands, ctx.slashCommands ?? []) };
 		},
 
 		// Staff on the Staff slot (and not idle) in this server for the last stretch
@@ -650,6 +657,11 @@ function createGameFeed(ctx) {
 			}
 			// staff ranks reaching the game need no post
 			if (action.kind === "staff") {
+				return {};
+			}
+			// staff shop items: the buyer hears how it went (a failure refunds)
+			if (action.kind === "shop") {
+				await shop.delivered(ctx, action, body.ok === true, text(body.result, 200));
 				return {};
 			}
 			const link = links.getByRoblox(action.roblox_id);

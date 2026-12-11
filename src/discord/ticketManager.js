@@ -2,6 +2,7 @@ const { ChannelType, PermissionFlagsBits } = require("discord.js");
 const config = require("../config");
 const ticketUi = require("./ticketUi");
 const { dm, log } = require("./helpers");
+const shop = require("./staffShop");
 
 // Opening, updating and closing ticket channels.
 
@@ -101,6 +102,10 @@ async function transcript(ctx, ticket, channel) {
 
 // Shows the result in the channel, DMs the player, saves the transcript, deletes the channel
 async function finish(ctx, ticket, dmText) {
+	// staff points for whoever closed or decided it
+	if (ctx.points) {
+		shop.ticketDone(ctx, ticket);
+	}
 	let channel = null;
 	try {
 		channel = ticket.channel_id ? await ctx.client.channels.fetch(ticket.channel_id) : null;
