@@ -212,7 +212,7 @@ The bot also needs the **Moderate Members** permission in every Discord server f
 
 ### 8. Activity
 
-- Removing someone means: group rank → **Inactive** (rank 2), Waved Discord role removed, DM. Only Waved members are ever moved, never staff ranks. Staff and anyone on leave are skipped.
+- Removing someone means: group rank → **Inactive** (rank 2), Waved Discord role removed, DM. Only Waved members are ever moved, never staff ranks. Staff, anyone on leave and active Patreon supporters (anyone with a Patreon tier role) are skipped.
 - They can apply again in a later wave. When accepted, the bot moves them from Inactive back to Waved.
 - The bot's Roblox account needs a group role **above Inactive** that can change ranks.
 - Days and limits are in `src/config.js` under `Activity`.

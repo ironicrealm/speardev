@@ -1,6 +1,7 @@
 const config = require("../config");
 const activityUi = require("./activityUi");
 const { dm, isStaff, log } = require("./helpers");
+const { tierOfRoles } = require("./supporters");
 
 // Roll calls closing, the 7-day rule, and moving people to Inactive.
 
@@ -32,27 +33,32 @@ async function removeMember(ctx, { discordId, robloxId, robloxName }, why) {
 	return `<@${discordId}>${robloxName ? ` (${robloxName})` : ""}: ${group}`;
 }
 
-// Who is staff right now (they're never warned or removed)
-async function staffIds(guild) {
+// an active Patreon supporter: Patreon takes the tier role away when the pledge ends
+function isSupporter(member) {
+	return member?.roles?.cache ? tierOfRoles(member.roles.cache) > 0 : false;
+}
+
+// Who is staff or an active Patreon supporter right now (they're never warned or removed)
+async function exemptIds(guild) {
 	if (!guild) {
 		return new Set();
 	}
 	const members = await guild.members.fetch().catch(() => null);
 	const ids = new Set();
 	for (const member of members?.values?.() ?? []) {
-		if (isStaff(member)) {
+		if (isStaff(member) || isSupporter(member)) {
 			ids.add(member.id);
 		}
 	}
 	return ids;
 }
 
-function lookups(ctx, staff) {
+function lookups(ctx, exempt) {
 	return {
 		lastSeen: (robloxId) => ctx.operations.lastSeen(robloxId),
 		lastLoa: (discordId) => ctx.loas.lastEnded(discordId),
 		onLoa: (discordId) => ctx.loas.activeFor(discordId) != null,
-		skip: (discordId) => staff.has(discordId),
+		skip: (discordId) => exempt.has(discordId),
 	};
 }
 
@@ -62,7 +68,7 @@ async function runInactivity(ctx, { dryRun = false } = {}) {
 		return { warn: [], remove: [], skipped: true };
 	}
 	const guild = await mainGuild(ctx);
-	const { warn, remove } = ctx.activity.review(lookups(ctx, await staffIds(guild)));
+	const { warn, remove } = ctx.activity.review(lookups(ctx, await exemptIds(guild)));
 	if (dryRun) {
 		return { warn, remove };
 	}
@@ -122,7 +128,7 @@ async function closeCheck(ctx, id) {
 	const responded = new Set(ctx.activity.responses(id));
 	const missing = [];
 	for (const member of members?.values?.() ?? []) {
-		if (!role || !member.roles.cache.has(role.id) || responded.has(member.id) || isStaff(member) || ctx.loas.activeFor(member.id)) {
+		if (!role || !member.roles.cache.has(role.id) || responded.has(member.id) || isStaff(member) || isSupporter(member) || ctx.loas.activeFor(member.id)) {
 			continue;
 		}
 		const link = ctx.links.get(member.id);
@@ -151,10 +157,16 @@ async function confirmRemovals(ctx, checkId, staffId) {
 		return null;
 	}
 	const lines = [];
+	const guild = await mainGuild(ctx);
 	for (const entry of check.missing) {
-		// skip anyone who went on leave or became staff since the roll call closed
+		// skip anyone who went on leave or started supporting since the roll call closed
 		if (ctx.loas.activeFor(entry.discordId)) {
 			lines.push(`<@${entry.discordId}>: skipped (on leave)`);
+			continue;
+		}
+		const member = guild ? await guild.members.fetch(entry.discordId).catch(() => null) : null;
+		if (isSupporter(member)) {
+			lines.push(`<@${entry.discordId}>: skipped (Patreon supporter)`);
 			continue;
 		}
 		lines.push(await removeMember(ctx, entry, `missed activity check ${check.id}`));
