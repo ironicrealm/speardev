@@ -44,7 +44,7 @@ function requestPanel() {
 				"",
 				"**1.** Press **Request an event** and fill in the form: the name of the event, what happens in it, and anything you need for it (lore perms, actors, a map, more hosts).",
 				"**2.** An Admin or above looks at it and either **accepts** it, **accepts it with changes** (you'll be told what to change), or **denies** it with a reason.",
-				`**3.** You get a DM either way. Accepted events are posted in <#${S.Channels.ApprovedEvents}>.`,
+				`**3.** You get a DM either way, and the decision is posted in <#${S.Channels.ApprovedEvents}>.`,
 				`**4.** When you start hosting, use \`/hosting\` so the team knows and can help. See <#${S.Channels.Hosting}>.`,
 				"",
 				`You can have up to ${S.MaxEventRequests} requests waiting at once. You can't decide your own request.`,
@@ -167,18 +167,18 @@ function requestMessage(request) {
 	};
 }
 
-// the accepted event, in the events channel
+// the decided event (accepted or denied), in the accepted events channel
 function boardMessage(request) {
 	const embed = new EmbedBuilder()
 		.setColor(COLORS[request.status])
 		.setTitle(clip(request.title, 256))
 		.setDescription(clip(request.about, 4000))
-		.addFields({ name: "Host", value: `<@${request.discord_id}>`, inline: true }, { name: "Accepted by", value: `<@${request.decided_by}>`, inline: true });
+		.addFields({ name: "Host", value: `<@${request.discord_id}>`, inline: true }, { name: `${STATUS_TEXT[request.status]} by`, value: `<@${request.decided_by}>`, inline: true });
 	if (request.needs) {
 		embed.addFields({ name: "Needs", value: clip(request.needs, 1024) });
 	}
-	if (request.status === "changes" && request.note) {
-		embed.addFields({ name: "Changes", value: clip(request.note, 1024) });
+	if (request.note) {
+		embed.addFields({ name: request.status === "denied" ? "Reason" : "Changes", value: clip(request.note, 1024) });
 	}
 	embed.setFooter({ text: `Event #${request.id}` });
 	return { embeds: [embed], allowedMentions: { parse: [] } };

@@ -86,15 +86,13 @@ async function decide(interaction, ctx, status, note = null) {
 		await say(interaction, "Already decided.");
 		return;
 	}
-	// accepted: it moves to the accepted events channel and leaves the requests
+	// decided: it moves to the accepted events channel and leaves the requests
 	let moved = false;
-	if (status !== "denied") {
-		const board = await channel(ctx, S.Channels.ApprovedEvents);
-		const posted = await board?.send(ui.boardMessage(decided)).catch((error) => console.warn(`[Events] Board post: ${error.message}`));
-		if (posted) {
-			ctx.staffEvents.setBoardMessage(decided.id, posted.id);
-			moved = true;
-		}
+	const board = await channel(ctx, S.Channels.ApprovedEvents);
+	const posted = await board?.send(ui.boardMessage(decided)).catch((error) => console.warn(`[Events] Board post: ${error.message}`));
+	if (posted) {
+		ctx.staffEvents.setBoardMessage(decided.id, posted.id);
+		moved = true;
 	}
 	if (moved) {
 		await interaction.deferUpdate();
