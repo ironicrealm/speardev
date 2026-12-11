@@ -65,6 +65,7 @@ The bot keeps the staff team: ranks Trial Mod, Mod, Admin, Vice Head and Head. I
 | `/staff remove user [reason]` | Vice Head and up: roles, staff server and in-game permissions gone |
 | `/staff report` | Head: post the weekly time report now and start a new week |
 | `/staffapps open / close / panel` | Vice Head and up: staff applications, and the Apply for Staff button |
+| `/hosting event [details]` | Any staff: posts in the hosting channel and pings every staff rank. Others press **Partake in hosting**, the host (or an Admin) allows or denies |
 | `/staff points view [user]` | Someone's shop points and what they earned lately |
 | `/staff points give / take user amount reason` | Vice Head and up: points for anything else that helps (they get a DM) |
 
@@ -74,6 +75,7 @@ The bot keeps the staff team: ranks Trial Mod, Mod, Admin, Vice Head and Head. I
 - **Voids**: Mods and up accept death appeals; a Trial Mod pressing Accept asks a Mod instead. Every void is logged in the void logs channel.
 - **Trial review**: a week after joining, a Trial Mod's stats are posted in the staff app logs channel with Promote / Extend / Remove.
 - **Staff shop**: points for closing or deciding a ticket (5), each hour on the Staff slot (10, paid at the weekly report), reaching the weekly hours (20), hosting an event (25) and being there when one ends (10). The shop channel has the panel: hair colour change, appearance change (an Admin does it), custom eyes, talent hands (7 a week) and attribute resets. Game items arrive on their character (Default slot) next time they play it; a failed delivery refunds. Purchases and appearance requests (Done / Refund) go to the command logs channel. Prices and limits are in `Staff.Shop` in `src/config.js`.
+- **Event requests**: staff press **Request an event** in the event requests channel (name, what happens, what they need). Admins and up **Accept**, **Accept with changes** or **Deny** (not their own); accepted events go to the accepted events channel and the host gets a DM.
 - **Command guide**: the commands channel in the staff server keeps every game command by topic and rank, plus the bot's commands. Game servers send their list when they start, so it stays up to date by itself.
 - The bot needs to be in the staff server with **Manage Roles**, **Kick Members** and **Create Invite**, and its role above the staff roles in every server.
 

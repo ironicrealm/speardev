@@ -33,6 +33,8 @@ const { Eyes } = require("./services/eyes");
 const { Staff } = require("./services/staff");
 const { StaffApps } = require("./services/staffApps");
 const { StaffPoints } = require("./services/staffPoints");
+const { StaffEvents } = require("./services/staffEvents");
+const staffEvents = require("./discord/staffEvents");
 const staffShop = require("./discord/staffShop");
 const commandGuide = require("./discord/commandGuide");
 const staffTeam = require("./discord/staffTeam");
@@ -97,6 +99,7 @@ const ctx = {
 	staff: new Staff(db, { warningDays: config.Staff.WarningDays, maxWarnings: config.Staff.MaxWarnings, trialDays: config.Staff.TrialDays }),
 	staffApps: new StaffApps(db, { cooldownDays: config.Staff.ApplyCooldownDays }),
 	points: new StaffPoints(db),
+	staffEvents: new StaffEvents(db),
 };
 ctx.frontline = createFrontline(ctx);
 ctx.boards = createBoards(ctx);
@@ -213,6 +216,8 @@ client.once(Events.ClientReady, async () => {
 	// the staff team: time list, weekly report, trial reviews, and everyone's roles checked
 	staffTeam.start(ctx);
 	staffShop.postPanel(ctx).catch((error) => console.warn(`[Shop] ${error.message}`));
+	// event requests and hosting: the explainers in their channels
+	staffEvents.postPanels(ctx).catch((error) => console.warn(`[Events] ${error.message}`));
 	// the command guide (the game part comes from game servers)
 	ctx.slashCommands = [...commands.values()].map((command) => command.data.toJSON());
 	commandGuide.refresh(ctx, ctx.slashCommands);

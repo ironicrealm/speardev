@@ -407,6 +407,48 @@ function open(file) {
 
 		CREATE INDEX IF NOT EXISTS staff_points_user ON staff_points (discord_id, at);
 
+		-- events staff ask to host. status: pending, accepted, changes (accepted with changes), denied
+		CREATE TABLE IF NOT EXISTS staff_event_requests (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			title TEXT NOT NULL,
+			about TEXT NOT NULL,
+			needs TEXT,
+			status TEXT NOT NULL DEFAULT 'pending',
+			decided_by TEXT,
+			note TEXT,
+			message_id TEXT,
+			board_message_id TEXT,
+			created_at INTEGER NOT NULL,
+			decided_at INTEGER
+		);
+
+		CREATE INDEX IF NOT EXISTS staff_event_requests_user ON staff_event_requests (discord_id, status);
+
+		-- /hosting posts. status: open, ended
+		CREATE TABLE IF NOT EXISTS staff_hosting (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			request_id INTEGER,
+			title TEXT NOT NULL,
+			details TEXT,
+			message_id TEXT,
+			status TEXT NOT NULL DEFAULT 'open',
+			created_at INTEGER NOT NULL,
+			ended_at INTEGER
+		);
+
+		-- staff asking to help host. status: pending, allowed, denied
+		CREATE TABLE IF NOT EXISTS staff_hosting_helpers (
+			hosting_id INTEGER NOT NULL,
+			discord_id TEXT NOT NULL,
+			status TEXT NOT NULL DEFAULT 'pending',
+			message_id TEXT,
+			decided_by TEXT,
+			at INTEGER NOT NULL,
+			PRIMARY KEY (hosting_id, discord_id)
+		);
+
 		-- what staff bought in the shop. status: queued (waiting for the game), done, failed, requested, refunded
 		CREATE TABLE IF NOT EXISTS staff_purchases (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,

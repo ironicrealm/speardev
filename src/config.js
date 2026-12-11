@@ -50,6 +50,10 @@ module.exports = {
 			Events: "1580283069015916564",
 			Voids: "1580284892900753458",
 			Shop: "1580751976713420970",
+			// event requests (panel + requests), accepted events, and live hosting posts
+			EventRequests: "1580735450459672586",
+			ApprovedEvents: "1580974870810988634",
+			Hosting: "1580974963685462086",
 			// purchases and Request items for an Admin to do
 			ShopLog: "1579992829692870808",
 		},
@@ -73,6 +77,9 @@ module.exports = {
 		BoardMinutes: 5,
 		// most a single duty report from a game server can count (seconds)
 		MaxTick: 120,
+
+		// event requests: most open (waiting) requests one person can have
+		MaxEventRequests: 3,
 
 		// staff points, spent in the shop
 		Points: {
