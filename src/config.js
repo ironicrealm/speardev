@@ -87,9 +87,8 @@ module.exports = {
 		Shop: [
 			{ Id: "haircolour", Name: "Hair colour change", Emoji: "💇", Price: 40, Game: true, Description: "Skip the wait at the wardrobe and change your hair colour now." },
 			{ Id: "appearance", Name: "Appearance change", Emoji: "🪞", Price: 150, Request: true, PerWeek: 1, Description: "Change your character's face or hair style. An Admin sorts it with you." },
-			{ Id: "eyes", Name: "Custom eyes", Emoji: "👁️", Price: 450, Game: true, Once: true, Description: "Unlocks custom eyes for good, normally a SPEARHEAD +++ perk." },
-			{ Id: "talentpoint", Name: "Talent point", Emoji: "✨", Price: 100, Game: true, PerWeek: 2, Progress: true, Description: "One talent point for your character." },
-			{ Id: "hand", Name: "Talent hand", Emoji: "🃏", Price: 250, Game: true, PerWeek: 1, Progress: true, Description: "One free hand of talent cards, like the Patreon hands." },
+			{ Id: "eyes", Name: "Custom eyes", Emoji: "👁️", Price: 5000, Game: true, Once: true, Description: "Unlocks custom eyes for good, normally a SPEARHEAD +++ perk." },
+			{ Id: "hand", Name: "Talent hand", Emoji: "🃏", Price: 75, Game: true, PerWeek: 7, Progress: true, Description: "One free hand of talent cards, like the Patreon hands." },
 			{ Id: "respec", Name: "Attribute reset", Emoji: "🔄", Price: 300, Game: true, PerWeek: 1, Progress: true, Description: "Refunds all your attribute and skill points to spend again." },
 		],
 	},
