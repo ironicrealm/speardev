@@ -39,7 +39,7 @@
       grid.innerHTML = ranked.map((s, i) => {
         const state = {open:'Recruiting', full:'Full', locked:'Closed', invite:'Invite only'}[s.state];
         const leaders = [s.captain && 'Captain ' + s.captain, ...s.vices.map(v => 'Vice ' + v)].filter(Boolean);
-        return `<a class="squad" href="squadron.html?name=${encodeURIComponent(s.name)}" style="--unit:${s.color}">
+        return `<a class="squad" href="/squadron?name=${encodeURIComponent(s.name)}" style="--unit:${s.color}">
           <span class="rank">${s.elite ? '' : String(i + 1).padStart(2, '0')}</span>
           <h2>${esc(s.name)}</h2>
           <p class="meta">${s.elite ? '' : `${s.points} pts / `}${s.members} / ${s.max} / ${state}</p>

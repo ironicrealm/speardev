@@ -53,7 +53,27 @@ const TYPES = {
 	".ogg": "audio/ogg",
 };
 
-// a file from the site folder (never anything outside it)
+// clean addresses: /index.html -> /, /guide.html -> /guide (the query stays)
+function cleanAddress(url) {
+	const [route, query] = url.split("?");
+	const match = route.match(/^(.*\/)([\w-]+)\.html$/);
+	if (!match) {
+		return null;
+	}
+	const clean = match[2] === "index" ? match[1] : match[1] + match[2];
+	return clean + (query !== undefined ? `?${query}` : "");
+}
+
+function statFile(file) {
+	try {
+		const stat = fs.statSync(file);
+		return stat.isFile() ? stat : null;
+	} catch {
+		return null;
+	}
+}
+
+// a file from the site folder (never anything outside it). /guide serves guide.html
 function serveFile(siteDir, url, response) {
 	let name;
 	try {
@@ -65,17 +85,16 @@ function serveFile(siteDir, url, response) {
 		name += "index.html";
 	}
 	const root = path.resolve(siteDir);
-	const file = path.resolve(root, `.${name}`);
+	let file = path.resolve(root, `.${name}`);
 	if (!file.startsWith(root + path.sep)) {
 		return false;
 	}
-	let stat;
-	try {
-		stat = fs.statSync(file);
-	} catch {
-		return false;
+	let stat = statFile(file);
+	if (!stat && !path.extname(file)) {
+		file += ".html";
+		stat = statFile(file);
 	}
-	if (!stat.isFile()) {
+	if (!stat) {
 		return false;
 	}
 	const type = TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
@@ -137,6 +156,12 @@ function createServer({ secret, handlers, api = null, siteDir = null, log = cons
 
 		// the website itself
 		if ((request.method === "GET" || request.method === "HEAD") && siteDir && !request.url.startsWith("/game/")) {
+			const clean = cleanAddress(request.url);
+			if (clean) {
+				response.writeHead(301, { Location: clean });
+				response.end();
+				return;
+			}
 			if (!serveFile(siteDir, request.url, response)) {
 				reply(404, { ok: false });
 			}

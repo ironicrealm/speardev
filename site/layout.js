@@ -6,13 +6,13 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const DISCORD = 'https://discord.gg/eGDGnd2hxA';
 const PATREON = 'https://www.patreon.com/sprhead';
 const NAV = [
-  ['index.html', 'Home', 'home'],
-  ['guide.html', 'How to play', 'guide'],
-  ['squadrons.html', 'Squadrons', 'squadrons'],
-  ['operations.html', 'Operations', 'operations'],
-  ['memorial.html', 'Memorial', 'memorial'],
-  ['news.html', 'News', 'news'],
-  ['supporters.html', 'Support', 'supporters'],
+  ['/', 'Home', 'home'],
+  ['/guide', 'How to play', 'guide'],
+  ['/squadrons', 'Squadrons', 'squadrons'],
+  ['/operations', 'Operations', 'operations'],
+  ['/memorial', 'Memorial', 'memorial'],
+  ['/news', 'News', 'news'],
+  ['/supporters', 'Support', 'supporters'],
 ];
 const SQUAD = {
   Spearhead:'#E8EEF2', Vanguard:'#FF8A4C', Sabre:'#E05555', Longbow:'#46BE78', Bastion:'#B8A07A',
@@ -50,7 +50,7 @@ const Spear = {
   const links = NAV.map(([href, label, key]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   document.body.insertAdjacentHTML('afterbegin', icons + `
   <header>
-    <a class="brand" href="index.html" aria-label="Spearhead home"><img src="assets/emblem.png" alt=""></a>
+    <a class="brand" href="/" aria-label="Spearhead home"><img src="/assets/emblem.png" alt=""></a>
     <nav id="links" aria-label="Main">${links}</nav>
     <button id="sound" hidden aria-pressed="true" aria-label="Ambient sound"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound on</span></button>
     <a class="discord" href="${DISCORD}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#discord"/></svg>Discord</a>
@@ -58,7 +58,7 @@ const Spear = {
   </header>`);
   document.body.insertAdjacentHTML('beforeend', `
   <footer>
-    <a class="home" href="index.html">Spearhead <svg style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="home" href="/">Spearhead <svg style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
     <nav aria-label="Pages">${NAV.slice(1).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
     <a href="${PATREON}" target="_blank" rel="noopener">Patreon <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
     <button data-join>Apply for access <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></button>

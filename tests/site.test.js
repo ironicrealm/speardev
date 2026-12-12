@@ -82,6 +82,13 @@ test("the web server serves the site, the api and nothing outside the site folde
 		assert.match(home.headers.get("content-type"), /text\/html/);
 		assert.equal(await home.text(), "<h1>hi</h1>");
 
+		fs.writeFileSync(path.join(site, "guide.html"), "<h1>guide</h1>");
+		assert.equal(await (await fetch(base + "/guide")).text(), "<h1>guide</h1>");
+		const moved = await fetch(base + "/guide.html?x=1", { redirect: "manual" });
+		assert.equal(moved.status, 301);
+		assert.equal(moved.headers.get("location"), "/guide?x=1");
+		assert.equal((await fetch(base + "/index.html", { redirect: "manual" })).headers.get("location"), "/");
+		assert.equal((await fetch(base + "/nothing")).status, 404);
 		assert.equal((await fetch(base + "/..%2Foutside.txt")).status, 404);
 		assert.equal((await fetch(base + "/missing.png")).status, 404);
 
