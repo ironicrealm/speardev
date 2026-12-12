@@ -223,6 +223,10 @@ client.once(Events.ClientReady, async () => {
 	staffShop.postPanel(ctx).catch((error) => console.warn(`[Shop] ${error.message}`));
 	// event requests and hosting: the explainers in their channels
 	staffEvents.postPanels(ctx).catch((error) => console.warn(`[Events] ${error.message}`));
+	// 14 squadrons: everyone starts without one (once)
+	require("./discord/squads")
+		.resetOnce(ctx)
+		.catch((error) => console.warn(`[Squads] ${error.message}`));
 	// the command guide (the game part comes from game servers)
 	ctx.slashCommands = [...commands.values()].map((command) => command.data.toJSON());
 	commandGuide.refresh(ctx, ctx.slashCommands);

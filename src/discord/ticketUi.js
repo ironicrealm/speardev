@@ -192,7 +192,7 @@ function ticketMessage(ticket, { link, kia, operation, ban } = {}) {
 	};
 }
 
-function memorial({ kia, operation, avatar, servedSince, events }) {
+function memorial({ kia, operation, avatar, servedSince, events, squadron }) {
 	const where = clip(kia.map || "an unknown sector", 60);
 	const embed = new EmbedBuilder()
 		.setColor(config.Colors.Memorial)
@@ -207,6 +207,10 @@ function memorial({ kia, operation, avatar, servedSince, events }) {
 		)
 		.setFooter({ text: "THEIR NAME IS CARRIED FORWARD" })
 		.setTimestamp(kia.at * 1000);
+	// their squadron's colour and name
+	if (squadron && config.Squadrons?.Info?.[squadron]) {
+		embed.setColor(config.Squadrons.Info[squadron].Color).addFields({ name: "SQUADRON", value: clip(squadron, 40), inline: true });
+	}
 	if (avatar) {
 		embed.setThumbnail(avatar);
 	}

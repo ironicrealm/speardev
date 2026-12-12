@@ -8,6 +8,7 @@ const { syncRoles } = require("./autoRoles");
 const team = require("./staffTeam");
 const shop = require("./staffShop");
 const guide = require("./commandGuide");
+const squads = require("./squads");
 
 // Turns what happens in the game into Discord posts:
 // deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity,
@@ -161,7 +162,7 @@ function createGameFeed(ctx) {
 		return accepted?.decided_at ?? links.getByRoblox(robloxId)?.linked_at ?? null;
 	}
 
-	async function postMemorial(kia, operation) {
+	async function postMemorial(kia, operation, squadron = null) {
 		if (!config.Channels.Memorial) {
 			return;
 		}
@@ -171,6 +172,7 @@ function createGameFeed(ctx) {
 				ticketUi.memorial({
 					kia,
 					operation,
+					squadron: squadron ?? characters.squadronOf(kia.roblox_id),
 					avatar: await ctx.roblox.getHeadshot(kia.roblox_id),
 					servedSince: servedSince(kia.roblox_id),
 					events: operations.eventsAttended(kia.roblox_id),
@@ -245,7 +247,7 @@ function createGameFeed(ctx) {
 				operations.setKiaMessage(kia.id, message.id);
 			}
 			const timedOut = await timeoutEverywhere(robloxId, config.DeathTimeout * 1000, "KIA");
-			await postMemorial(kia, operation);
+			await postMemorial(kia, operation, text(body.squadron, 40) || null);
 			return { event: operation?.id ?? null, timedOut };
 		},
 
@@ -321,6 +323,17 @@ function createGameFeed(ctx) {
 				throw new Error("missing userId");
 			}
 			return team.gameRank(ctx, robloxId);
+		},
+
+		// A squadron log line (joins, kicks, promotions, the fallen)
+		async squadlog(body) {
+			await squads.log(ctx, text(body.squadron, 40), text(body.text, 500));
+			return {};
+		},
+
+		// Every squadron's numbers (each server sends it every few minutes)
+		async squads(body) {
+			return { squads: await squads.summary(ctx, body.squads) };
 		},
 
 		// A server's admin commands, for the command guide in the staff server

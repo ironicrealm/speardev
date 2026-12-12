@@ -54,6 +54,8 @@ module.exports = {
 			EventRequests: "1580735450459672586",
 			// who waved (and unwaved) who
 			WaveLogs: "1580982494029947091",
+			// squadron joins, kicks, promotions, the fallen, squadrons without a leader
+			SquadLogs: "1581184977356460062",
 			ApprovedEvents: "1580974870810988634",
 			Hosting: "1580974963685462086",
 			// purchases and Request items for an Admin to do
@@ -131,8 +133,20 @@ module.exports = {
 			Signaller: "1577138404456538255",
 		},
 		Squadrons: {
+			Spearhead: "1581184591434223666",
+			Vanguard: "1581182675861901362",
+			Sabre: "1581182689606766702",
+			Longbow: "1581182693696208906",
+			Bastion: "1581182697760628776",
+			Blackthorn: "1581182702239879178",
+			Crosswind: "1581182705792720916",
+			Halberd: "1581182709529714689",
+			Hound: "1581182714122604695",
+			Rampart: "1581182718501326928",
+			Shrike: "1581182721856905236",
 			Scale: "1577131616839663729",
 			Bayonet: "1577131619708436501",
+			Viper: "1581182726160126015",
 		},
 		SquadRanks: {
 			Captain: "1577195713681559552",
@@ -163,7 +177,31 @@ module.exports = {
 		KiaHours: 48,
 		// take / add log messages are deleted after this many seconds
 		LogSeconds: 30,
-		Squadrons: ["Bayonet", "Scale"],
+	},
+
+	// The squadrons, in the game's order: colour, short code (nicknames), elite (invite only)
+	Squadrons: {
+		Order: ["Spearhead", "Vanguard", "Sabre", "Longbow", "Bastion", "Blackthorn", "Crosswind", "Halberd", "Hound", "Rampart", "Shrike", "Scale", "Bayonet", "Viper"],
+		Info: {
+			Spearhead: { Color: 0xe8eef2, Code: "SP", Elite: true },
+			Vanguard: { Color: 0xff8a4c, Code: "VG" },
+			Sabre: { Color: 0xe05555, Code: "SB" },
+			Longbow: { Color: 0x46be78, Code: "LB" },
+			Bastion: { Color: 0xb8a07a, Code: "BS" },
+			Blackthorn: { Color: 0x9a6cd6, Code: "BT" },
+			Crosswind: { Color: 0x5ed6d0, Code: "CW" },
+			Halberd: { Color: 0xd6c24a, Code: "HB" },
+			Hound: { Color: 0xc47a4a, Code: "HD" },
+			Rampart: { Color: 0x7a8fa6, Code: "RP" },
+			Shrike: { Color: 0xff6fb0, Code: "SK" },
+			Scale: { Color: 0xffd250, Code: "SC" },
+			Bayonet: { Color: 0x5aa0ff, Code: "BY" },
+			Viper: { Color: 0xb5e550, Code: "VP" },
+		},
+		// the rank ladder, lowest first
+		Ranks: ["Recruit", "Private", "Private Second Class", "Private First Class", "Corporal", "Sergeant", "Master Sergeant", "Ensign", "Second Lieutenant", "First Lieutenant", "Vice-Captain", "Captain"],
+		// a squadron with members but no Captain or Vice-Captain: staff hear about it this often (hours)
+		LeaderlessHours: 24,
 	},
 
 	// Ticket channels are made in this category

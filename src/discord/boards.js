@@ -4,8 +4,9 @@ const config = require("../config");
 // the roster (one list per squadron, the fallen marked KIA for a while) and the storage sheets
 // (what's in Fido's carts, fridges, crates and the rest), with a take / add log that cleans itself up.
 
-const RANK_ORDER = { Captain: 0, "Vice-Captain": 1 };
-const SQUAD_COLORS = { Bayonet: 0x5aa0ff, Scale: 0xffd250 };
+// Captain first, down to Recruit
+const RANK_ORDER = Object.fromEntries([...config.Squadrons.Ranks].reverse().map((rank, i) => [rank, i]));
+const SQUAD_COLORS = Object.fromEntries(Object.entries(config.Squadrons.Info).map(([name, info]) => [name, info.Color]));
 
 // ---------------------------------------------------------------- roster
 
@@ -34,7 +35,7 @@ function rosterRows(characters, squadron, now, kiaHours) {
 	rows.sort(
 		(a, b) =>
 			Number(a.kia) - Number(b.kia) ||
-			(RANK_ORDER[a.squadRank] ?? 9) - (RANK_ORDER[b.squadRank] ?? 9) ||
+			(RANK_ORDER[a.squadRank] ?? 99) - (RANK_ORDER[b.squadRank] ?? 99) ||
 			b.level - a.level ||
 			a.name.localeCompare(b.name)
 	);
@@ -193,7 +194,7 @@ function createBoards(ctx) {
 			serial("roster", async () => {
 				const all = characters.all();
 				const now = Math.floor(Date.now() / 1000);
-				for (const squadron of config.Boards.Squadrons) {
+				for (const squadron of config.Squadrons.Order) {
 					const rows = rosterRows(all, squadron, now, config.Boards.KiaHours);
 					await write(config.Channels.Roster, `roster_${squadron}`, { content: "", embeds: rosterEmbeds(squadron, rows) });
 				}

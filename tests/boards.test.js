@@ -5,12 +5,12 @@ const { rolesFor } = require("../src/discord/autoRoles");
 const { rosterRows, rosterEmbed, storageEmbeds, logLine } = require("../src/discord/boards");
 const config = require("../src/config");
 
-test("nicknames start with the squadron letter", () => {
-	assert.equal(nicknameFor({ alive: true, name: "Shin Nouzen", username: "thatguyironic", squadron: "Scale" }), "S | Shin Nouzen [thatguyironic]");
+test("nicknames start with the squadron code", () => {
+	assert.equal(nicknameFor({ alive: true, name: "Shin Nouzen", username: "thatguyironic", squadron: "Scale" }), "SC | Shin Nouzen [thatguyironic]");
 	assert.equal(nicknameFor({ alive: true, name: "Shin Nouzen", username: "thatguyironic", squadron: null }), "Shin Nouzen [thatguyironic]");
 	const long = nicknameFor({ alive: true, name: "Vladilena Milizé Von Something", username: "averylongusername20", squadron: "Bayonet" });
 	assert.ok(long.length <= 32, long);
-	assert.ok(long.startsWith("B | "));
+	assert.ok(long.startsWith("BY | "));
 });
 
 test("roles follow class, squadron and squad rank", () => {

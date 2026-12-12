@@ -1,13 +1,17 @@
-// Discord nicknames follow the game: "B | Lore Name [username]" while their character lives
-// (the letter is their squadron), just their Roblox username when they have none.
+// Discord nicknames follow the game: "BY | Lore Name [username]" while their character lives
+// (the code is their squadron), just their Roblox username when they have none.
 // In every server the bot is in, including the squad servers.
 
 const config = require("../config");
 
 const MAX = 32;
 
+// the squadron's short code (VG, BY...); its first letter for anything unknown
 function squadLetter(squadron) {
-	return typeof squadron === "string" && squadron.trim() !== "" ? squadron.trim()[0].toUpperCase() : null;
+	if (typeof squadron !== "string" || squadron.trim() === "") {
+		return null;
+	}
+	return config.Squadrons?.Info?.[squadron.trim()]?.Code ?? squadron.trim()[0].toUpperCase();
 }
 
 function nicknameFor(character) {
