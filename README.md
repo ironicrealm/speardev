@@ -201,6 +201,56 @@ Each map can show a nicer name on Discord: select **Workspace** and add a string
 
 The bot also needs the **Moderate Members** permission in every Discord server for the death timeout, and its role must be above the people it times out.
 
+### 5b. The website (spearhead.community)
+
+The bot serves the website itself, from the `site/` folder, so `git pull` + `pm2 restart speardev` updates both.
+Once the bot is restarted, the site already works at `https://spear.realmgame.info` (a handy preview).
+The site reads live data from the bot: `/api/live` (servers and player dots, never staff), `/api/status`
+(squadrons and whether applications are open) and `/api/map/<placeId>` (the last map scan from the MAP tab).
+
+**a) Porkbun: point the domain at the Droplet.** Porkbun → **Domain Management** → `spearhead.community` → **DNS**.
+1. Delete the parking records: anything pointing at `pixie.porkbun.com` (usually an `ALIAS` with no host and a `CNAME` with host `*`).
+   Leave any `MX` or `TXT` records alone.
+2. Add two records (Answer = the Droplet's IP, the same IP the `spear` record on realmgame.info uses):
+   - Type `A`, Host empty, Answer = Droplet IP
+   - Type `A`, Host `www`, Answer = Droplet IP
+
+**b) The Droplet: add the domain to the web server.** Same as step 5c, with the new names.
+
+nginx, `/etc/nginx/sites-available/spearhead`:
+
+```nginx
+server {
+    server_name spearhead.community www.spearhead.community;
+    location / {
+        proxy_pass http://127.0.0.1:3005;
+        proxy_set_header Host $host;
+    }
+    # the game's door stays on spear.realmgame.info only
+    location /game/ {
+        return 404;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/spearhead /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d spearhead.community -d www.spearhead.community
+```
+
+Caddy, in `/etc/caddy/Caddyfile`, then `sudo systemctl reload caddy`:
+
+```
+spearhead.community, www.spearhead.community {
+    respond /game/* 404
+    reverse_proxy 127.0.0.1:3005
+}
+```
+
+Check it: `https://spearhead.community` shows the site and `https://spearhead.community/api/live` shows the live data.
+The live map, the player count and the squadron numbers only appear once game servers are checking in.
+
 ### 6. Tickets
 
 - Run `/setup panel:Tickets` in your tickets channel.

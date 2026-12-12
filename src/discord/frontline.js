@@ -139,6 +139,18 @@ function createFrontline(ctx) {
 			return refresh();
 		},
 
+		// just the players moving (every few seconds, for the website's live map)
+		move(where, positions) {
+			const live = servers.get(where.jobId);
+			if (!live) {
+				return false;
+			}
+			live.positions = cleanPositions(positions);
+			live.moved = Date.now();
+			live.seen = Date.now();
+			return true;
+		},
+
 		close(jobId) {
 			if (servers.delete(jobId)) {
 				return refresh();

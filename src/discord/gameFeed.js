@@ -575,6 +575,12 @@ function createGameFeed(ctx) {
 			return {};
 		},
 
+		// Where everyone is right now (often, for the website's live map)
+		async positions(body) {
+			const where = server(body);
+			return { known: frontline.move(where, body.positions) };
+		},
+
 		async "server-end"(body) {
 			const where = server(body);
 			await frontline.close(where.jobId);

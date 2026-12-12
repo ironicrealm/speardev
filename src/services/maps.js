@@ -46,7 +46,9 @@ class Maps {
 	}
 }
 
-// where the players in a server are: [{ name, x, z }] (the game never sends staff)
+const SQUADRONS = require("../config").Squadrons.Info;
+
+// where the players in a server are: [{ name, x, z, squadron? }] (the game never sends staff)
 function cleanPositions(list) {
 	if (!Array.isArray(list)) {
 		return [];
@@ -54,7 +56,13 @@ function cleanPositions(list) {
 	return list
 		.filter((p) => p && typeof p.name === "string" && [p.x, p.z].every((v) => typeof v === "number" && Number.isFinite(v)))
 		.slice(0, 120)
-		.map((p) => ({ name: p.name.slice(0, 40), x: p.x, z: p.z }));
+		.map((p) => {
+			const clean = { name: p.name.slice(0, 40), x: Math.round(p.x), z: Math.round(p.z) };
+			if (typeof p.squadron === "string" && SQUADRONS[p.squadron]) {
+				clean.squadron = p.squadron;
+			}
+			return clean;
+		});
 }
 
 module.exports = { Maps, cleanPositions };

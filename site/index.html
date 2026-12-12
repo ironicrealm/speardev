@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spearhead</title>
+  <meta name="description" content="One life. One squadron. A private Roblox roleplay shooter set in the world of Eighty-Six. Meet the squadrons and learn how to join through Discord.">
+  <meta name="theme-color" content="#110f10">
+  <link rel="icon" href="assets/emblem.png">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script defer src="atmosphere.js"></script>
+  <script defer src="live.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="arrow" viewBox="0 0 28 28"><path d="M2 14h23m-9-9 9 9-9 9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="discord" viewBox="0 0 32 24"><path fill="currentColor" d="M7 2q3-1.6 6-1.8l1 2h4l1-2q3 .2 6 1.8 6 8 6 17-3 3-9 4.5l-2-3 2-1.2Q16 22 10 19.3l2 1.2-2 3Q4 22 1 19 1 10 7 2Z"/><g fill="#251e1d"><ellipse cx="11" cy="12.5" rx="2.6" ry="3.1"/><ellipse cx="21" cy="12.5" rx="2.6" ry="3.1"/></g></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="#home" aria-label="Spearhead home"><img src="assets/emblem.png" alt=""></a>
+    <nav id="links" aria-label="Main"><a aria-current="location" href="#home">Home</a><a href="#world">World</a><a href="#squadrons">Squadrons</a><a href="#front" hidden>Live</a><a href="#memorial">Memorial</a></nav>
+    <button id="sound" hidden aria-pressed="true" aria-label="Ambient sound"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound on</span></button>
+    <a class="discord" href="https://discord.gg/eGDGnd2hxA" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#discord"/></svg>Discord</a>
+    <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><span></span><span></span></button>
+  </header>
+  <main>
+    <section id="home" aria-label="Spearhead">
+      <div id="scenes">
+        <img class="active" src="assets/ocl-07.webp" alt="Two Processors stand beside a red-eyed machine in the rain. Artwork by OCL_07." fetchpriority="high">
+      </div>
+      <canvas id="weather" aria-hidden="true"></canvas>
+      <div class="intro">
+        <h1><img src="assets/spearhead.png" alt="Spearhead" width="2033" height="773"></h1>
+        <p>One life. One squadron. No second chances.</p>
+        <a class="live" href="#front" hidden><i aria-hidden="true"></i><span id="live-count"></span></a>
+        <div class="actions">
+          <button class="primary" data-join>Apply for access <svg aria-hidden="true" class="up"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="strip">
+        <a class="scroll" href="#world"><svg class="down" aria-hidden="true"><use href="#arrow"/></svg>Scroll</a>
+      </div>
+      <span class="credit" aria-live="polite">Art / OCL_07</span>
+    </section>
+    <section id="world" class="chapter">
+      <div>
+        <span class="label">01 &nbsp; / &nbsp; The world</span>
+        <h2>Life at base</h2>
+        <p>Spearhead is a private Roblox roleplay shooter set in the world of <em>86 Eighty-Six</em>. The Republic has sent you to District 86 to pilot a Juggernaut against the Legion.</p>
+        <p>Out on the front, squadrons fight through live operations against the Legion. Back at base, someone needs to keep the lights on, fill the water towers and cook dinner.</p>
+        <p>You can write a letter on Discord. Your squadmate will find it in their locker the next time they come home.</p>
+      </div>
+      <figure><img src="assets/neutral.webp" alt="Machines face each other among the ruins."></figure>
+    </section>
+    <section id="squadrons" class="chapter">
+      <div>
+        <span class="label">02 &nbsp; / &nbsp; Squadrons</span>
+        <h2>Find your unit</h2>
+        <p>Thirteen player-led squadrons each have room for 20 living characters. Each has a captain, its own supply robot named Fido and a place on the weekly standings board. The Spearhead squadron recruits by invitation only.</p>
+        <details><summary>What role can I play?</summary>
+          <p>Everyone starts as a Rifleman. At level 3, you can request a class. A Medic looks after the wounded, a Scout spots the Legion, an Engineer keeps the machines running and a Signaller connects the squad to the Handler.</p>
+          <p>Every class can pilot a Juggernaut. Once approved, your class stays with your account across characters.</p>
+        </details>
+        <details><summary>How do I join a squadron?</summary><p>Once you have access to the game, check squadron rosters on Discord. Captains and Vice-Captains review applications and send invitations.</p></details>
+      </div>
+      <ul class="units" aria-label="Squadron colours">
+        <li data-unit="Vanguard" style="--unit:#FF8A4C">Vanguard</li><li data-unit="Sabre" style="--unit:#E05555">Sabre</li>
+        <li data-unit="Longbow" style="--unit:#46BE78">Longbow</li><li data-unit="Bastion" style="--unit:#B8A07A">Bastion</li>
+        <li data-unit="Blackthorn" style="--unit:#9A6CD6">Blackthorn</li><li data-unit="Crosswind" style="--unit:#5ED6D0">Crosswind</li>
+        <li data-unit="Halberd" style="--unit:#D6C24A">Halberd</li><li data-unit="Hound" style="--unit:#C47A4A">Hound</li>
+        <li data-unit="Rampart" style="--unit:#7A8FA6">Rampart</li><li data-unit="Shrike" style="--unit:#FF6FB0">Shrike</li>
+        <li data-unit="Scale" style="--unit:#FFD250">Scale</li><li data-unit="Bayonet" style="--unit:#5AA0FF">Bayonet</li>
+        <li data-unit="Viper" style="--unit:#B5E550">Viper</li><li data-unit="Spearhead" style="--unit:#E8EEF2">Spearhead <small>Invite only</small></li>
+      </ul>
+    </section>
+    <section id="front" class="chapter" hidden>
+      <div>
+        <span class="label">03 &nbsp; / &nbsp; Live</span>
+        <h2>The front, right now</h2>
+        <p id="front-empty" hidden>Nobody is out on the front right now.</p>
+      </div>
+      <div class="board">
+        <div id="tabs" role="tablist" aria-label="Servers"></div>
+        <div class="screen"><canvas id="map" aria-label="Live map of the players on the front"></canvas></div>
+        <span id="front-meta" class="meta" aria-live="polite"></span>
+      </div>
+    </section>
+    <section id="memorial" class="chapter">
+      <div>
+        <span class="label">04 &nbsp; / &nbsp; Memorial</span>
+        <h2>Bring them home</h2>
+        <p>When your character dies, their story ends. Their notebook stays where they fell. Someone else can pick it up and read what they wrote.</p>
+        <p>If a pilot dies inside a Juggernaut, the wreck remains for up to three days. Bring their dog tags back to base and the memorial on Discord marks them <strong>Recovered</strong>. Leave them out there too long and it reads <strong>Missing in Action</strong>.</p>
+        <a class="textlink" href="https://discord.gg/eGDGnd2hxA" target="_blank" rel="noopener">Join the Discord <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="#home">Spearhead <svg style="transform:rotate(-90deg)" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="https://www.patreon.com/sprhead" target="_blank" rel="noopener">Support on Patreon <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <button data-join>Apply for access <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </footer>
+  <dialog id="access" aria-labelledby="access-title">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <span class="label">Recruitment &nbsp; / &nbsp; Discord</span>
+    <h2 id="access-title">How to join</h2>
+    <ol>
+      <li><strong>Verify on Discord</strong>Join the server and press Verify to link your Roblox account.</li>
+      <li><strong>Apply during a wave</strong>Check Discord for the next application window. Submit your form there and watch your DMs for a decision.</li>
+      <li><strong>Get your Waved rank</strong>Request to join the Spearhead Roblox group. Once accepted, the bot approves your request and assigns your rank. Your first session starts with training.</li>
+    </ol>
+    <p id="wave" hidden></p>
+    <a class="primary" href="https://discord.gg/eGDGnd2hxA" target="_blank" rel="noopener">Open Discord <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </dialog>
+</body>
+</html>

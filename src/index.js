@@ -17,6 +17,7 @@ const { Actions } = require("./services/actions");
 const { EPHEMERAL, isStaff, giveRole, dm, log } = require("./discord/helpers");
 const { createGameFeed } = require("./discord/gameFeed");
 const { createServer } = require("./web/server");
+const { createPublic } = require("./web/public");
 const ticketManager = require("./discord/ticketManager");
 const bans = require("./discord/bans");
 const { Bans } = require("./services/bans");
@@ -248,7 +249,12 @@ client.once(Events.ClientReady, async () => {
 		console.warn("[Game] GAME_SECRET is not set in .env, so the game can't talk to the bot yet");
 		return;
 	}
-	const server = createServer({ secret: config.Game.Secret, handlers: createGameFeed(ctx) });
+	const server = createServer({
+		secret: config.Game.Secret,
+		handlers: createGameFeed(ctx),
+		api: createPublic(ctx),
+		siteDir: path.join(__dirname, "..", "site"),
+	});
 	server.listen(config.Game.Port, "127.0.0.1", () => console.log(`[Game] Listening on port ${config.Game.Port}`));
 });
 
