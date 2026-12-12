@@ -20,7 +20,7 @@ test("squads: summary is cleaned, board and weekly post read right", () => {
 	assert.match(board, /invite only/);
 	const weekly = squads.weeklyPost(clean).embeds[0].data;
 	assert.match(weekly.title, /VANGUARD TOPS THE WEEK/);
-	assert.match(weekly.footer.text, /extra Fido cart/);
+	assert.match(weekly.footer.text, /two talent hands/);
 });
 
 test("squads: every squadron has a Discord role and a colour, ranks give Captain / Vice roles", () => {

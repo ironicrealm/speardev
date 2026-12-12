@@ -84,7 +84,7 @@ function standingBoard(squads) {
 		.setColor(config.Colors.Main)
 		.setTitle("SQUADRON STANDING / THIS WEEK")
 		.setDescription(clip(lines.join("\n"), 4000))
-		.setFooter({ text: "Points for Legion kills, events and helping squadmates up; lost for the fallen. The best squadron each week gets an extra Fido cart." })
+		.setFooter({ text: "Points for Legion kills, events and helping squadmates up; lost for the fallen. Every living member of the best squadron each week gets two talent hands and XP." })
 		.setTimestamp(new Date());
 	return { content: "", embeds: [embed] };
 }
@@ -101,7 +101,7 @@ function weeklyPost(squads) {
 		.setDescription(clip(lines.join("\n"), 3500))
 		.setTimestamp(new Date());
 	if (top && top.lastWeek > 0) {
-		embed.setFooter({ text: `${top.name} gets an extra Fido cart this week.` });
+		embed.setFooter({ text: `Every living member of ${top.name} gets two talent hands and XP.` });
 	}
 	if (fallen.length) {
 		embed.addFields({ name: "THE FALLEN, ALL TIME", value: clip(fallen.map((s) => `${s.name}: ${s.fallen}`).join("\n"), 1024) });
