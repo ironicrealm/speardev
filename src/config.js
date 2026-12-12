@@ -22,8 +22,8 @@ module.exports = {
 		Memorial: "1572133332899074109",
 		// squads file requisitions here, staff approve them
 		Requisitions: "1576591229997686786",
-		// the Capital's requisition board (falls back to the requisitions channel)
-		Quota: process.env.QUOTA_CHANNEL_ID || null,
+		// the Capital's requisition board and met / missed posts
+		Quota: process.env.QUOTA_CHANNEL_ID || "1581217447661273219",
 		// the front line map and live servers
 		Frontline: "1576591310113214474",
 		// shared storage spreadsheets and the take / add log
