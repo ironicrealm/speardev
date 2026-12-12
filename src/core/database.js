@@ -481,6 +481,9 @@ function open(file) {
 	addColumn(db, "requisitions", "items TEXT");
 	addColumn(db, "requisitions", "wanted TEXT");
 	addColumn(db, "operations", "host_roblox INTEGER");
+	// what became of them: Wreck (still out there), Recovered (tags brought home), MIA
+	addColumn(db, "kia", "remains TEXT");
+	addColumn(db, "kia", "remains_by TEXT");
 	return db;
 }
 

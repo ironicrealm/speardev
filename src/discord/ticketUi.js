@@ -207,6 +207,14 @@ function memorial({ kia, operation, avatar, servedSince, events, squadron }) {
 		)
 		.setFooter({ text: "THEIR NAME IS CARRIED FORWARD" })
 		.setTimestamp(kia.at * 1000);
+	// a pilot lost in their Juggernaut: the wreck, the tags brought home, or missing
+	const remains = { Wreck: "Wreck in the field", Recovered: kia.remains_by ? `Tags recovered by ${clip(kia.remains_by, 30)}` : "Tags recovered", MIA: "Missing in action" }[kia.remains];
+	if (remains) {
+		embed.addFields({ name: "REMAINS", value: remains, inline: true });
+		if (kia.remains === "MIA") {
+			embed.setFooter({ text: "MISSING IN ACTION // THEIR NAME IS CARRIED FORWARD" });
+		}
+	}
 	// their squadron's colour and name
 	if (squadron && config.Squadrons?.Info?.[squadron]) {
 		embed.setColor(config.Squadrons.Info[squadron].Color).addFields({ name: "SQUADRON", value: clip(squadron, 40), inline: true });

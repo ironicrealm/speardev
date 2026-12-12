@@ -89,6 +89,11 @@ class Operations {
 		);
 	}
 
+	setRemains(kiaId, remains, by = null) {
+		this.db.prepare("UPDATE kia SET remains = ?, remains_by = ? WHERE id = ?").run(remains, by, kiaId);
+		return this.getKia(kiaId);
+	}
+
 	setMemorial(kiaId, messageId) {
 		this.db.prepare("UPDATE kia SET memorial_message_id = ? WHERE id = ?").run(messageId, kiaId);
 	}

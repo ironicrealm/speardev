@@ -9,6 +9,7 @@ const team = require("./staffTeam");
 const shop = require("./staffShop");
 const guide = require("./commandGuide");
 const squads = require("./squads");
+const quota = require("./quota");
 
 // Turns what happens in the game into Discord posts:
 // deaths -> PD log + timeout, revives -> "link restored", alerts -> deployment post, last seen -> activity,
@@ -162,25 +163,43 @@ function createGameFeed(ctx) {
 		return accepted?.decided_at ?? links.getByRoblox(robloxId)?.linked_at ?? null;
 	}
 
+	async function memorialPayload(kia, operation, squadron = null) {
+		return ticketUi.memorial({
+			kia,
+			operation,
+			squadron: squadron ?? characters.squadronOf(kia.roblox_id),
+			avatar: await ctx.roblox.getHeadshot(kia.roblox_id),
+			servedSince: servedSince(kia.roblox_id),
+			events: operations.eventsAttended(kia.roblox_id),
+		});
+	}
+
 	async function postMemorial(kia, operation, squadron = null) {
 		if (!config.Channels.Memorial) {
 			return;
 		}
 		try {
 			const wall = await channel(config.Channels.Memorial);
-			const message = await wall.send(
-				ticketUi.memorial({
-					kia,
-					operation,
-					squadron: squadron ?? characters.squadronOf(kia.roblox_id),
-					avatar: await ctx.roblox.getHeadshot(kia.roblox_id),
-					servedSince: servedSince(kia.roblox_id),
-					events: operations.eventsAttended(kia.roblox_id),
-				})
-			);
+			const message = await wall.send(await memorialPayload(kia, operation, squadron));
 			operations.setMemorial(kia.id, message.id);
 		} catch (error) {
 			console.warn(`[Memorial] ${error.message}`);
+		}
+	}
+
+	// the memorial card again, after something changed (the wreck, the tags)
+	async function refreshMemorial(kia) {
+		if (!kia.memorial_message_id) {
+			return false;
+		}
+		try {
+			const wall = await channel(config.Channels.Memorial);
+			const message = await wall.messages.fetch(kia.memorial_message_id);
+			await message.edit(await memorialPayload(kia, kia.operation_id ? operations.get(kia.operation_id) : null));
+			return true;
+		} catch (error) {
+			console.warn(`[Memorial] ${error.message}`);
+			return false;
 		}
 	}
 
@@ -323,6 +342,36 @@ function createGameFeed(ctx) {
 				throw new Error("missing userId");
 			}
 			return team.gameRank(ctx, robloxId);
+		},
+
+		// A pilot's Juggernaut wreck: still out there, tags recovered, or missing in action
+		async wreck(body) {
+			const robloxId = number(body.userId);
+			const status = ["Wreck", "Recovered", "MIA"].includes(body.status) ? body.status : null;
+			if (!robloxId || !status) {
+				throw new Error("missing userId or status");
+			}
+			// the wreck lasts three days, so the death is at most a few days old
+			const kia = operations.latestKia(robloxId, 5 * 86400);
+			if (!kia) {
+				return { found: false };
+			}
+			// recovered or missing is final; a later "Wreck" doesn't undo it
+			if (status === "Wreck" && kia.remains && kia.remains !== "Wreck") {
+				return { found: true, updated: false };
+			}
+			const updated = operations.setRemains(kia.id, status, status === "Recovered" ? text(body.by, 30) : null);
+			return { found: true, updated: await refreshMemorial(updated) };
+		},
+
+		// The Capital's requisitions: the live board (each server sends it every few minutes)
+		async quota(body) {
+			return { board: await quota.board(ctx, body) };
+		},
+
+		// A requisition ran out: met, or missed (and Fido's refills are locked)
+		async quotaended(body) {
+			return { posted: await quota.ended(ctx, body) };
 		},
 
 		// A squadron log line (joins, kicks, promotions, the fallen)
