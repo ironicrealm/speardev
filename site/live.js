@@ -3,7 +3,7 @@
 // Opened straight from a file (no bot behind it), all of this stays hidden.
 (() => {
   const POLL = 2000;
-  const STATE = {Ours:['#fff1df','Held'], Contested:['#e9b44c','Contested'], Legion:['#ff321f','Legion'], Unknown:['#8b7f79','Unknown']};
+  const STATE = {Ours:['#ffffff','Held'], Contested:['#e9b44c','Contested'], Legion:['#ff321f','Legion'], Unknown:['#8b7f79','Unknown']};
   const SQUAD = {
     Spearhead:'#E8EEF2', Vanguard:'#FF8A4C', Sabre:'#E05555', Longbow:'#46BE78', Bastion:'#B8A07A',
     Blackthorn:'#9A6CD6', Crosswind:'#5ED6D0', Halberd:'#D6C24A', Hound:'#C47A4A', Rampart:'#7A8FA6',
@@ -98,14 +98,14 @@
     g.globalAlpha = 1;
 
     // a faint grid, like the HUD
-    g.strokeStyle = 'rgba(255,234,221,.07)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1;
     const step = 48;
     g.beginPath();
     for (let x = (f.ox % step + step) % step; x < W; x += step) { g.moveTo(Math.round(x) + .5, 0); g.lineTo(Math.round(x) + .5, H); }
     for (let y = (f.oy % step + step) % step; y < H; y += step) { g.moveTo(0, Math.round(y) + .5); g.lineTo(W, Math.round(y) + .5); }
     g.stroke();
 
-    g.strokeStyle = 'rgba(255,241,223,.35)'; g.lineWidth = Math.max(1.2, f.fit * .5);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1.2, f.fit * .5);
     for (const road of map.roads || []) {
       g.beginPath();
       road.forEach(([x, z], i) => { const [px, py] = f.to(x, z); i ? g.lineTo(px, py) : g.moveTo(px, py); });
@@ -138,7 +138,7 @@
       const x = dot.fx + (dot.tx - dot.fx) * ease, z = dot.fz + (dot.tz - dot.fz) * ease;
       const [px, py] = f.to(x, z);
       if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue;
-      const color = SQUAD[p.squadron] || '#fff1df';
+      const color = SQUAD[p.squadron] || '#ffffff';
       g.save(); g.translate(px, py); g.transform(1, 0, -.2, 1, 0, 0);
       g.fillStyle = '#100f10'; g.fillRect(-4, -6, 8, 12);
       g.fillStyle = color; g.fillRect(-2.5, -4.5, 5, 9);
@@ -148,7 +148,7 @@
       const box = [px + 8, py - 6, px + 8 + lw, py + 7];
       if (roomy && !taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) {
         taken.push(box);
-        g.globalAlpha = .85; g.fillStyle = '#fff1df';
+        g.globalAlpha = .85; g.fillStyle = '#ffffff';
         g.fillText(label, px + 8, py - 5);
         g.globalAlpha = 1;
       }
@@ -251,7 +251,6 @@
     servers = data.servers;
     headline(data.players);
     front.hidden = false;
-    $('nav a[href="#front"]').hidden = false;
     empty.hidden = servers.length > 0;
     $('.board').hidden = servers.length === 0;
     tabsFor(servers);
@@ -261,9 +260,7 @@
   }
 
   // squadrons and recruitment
-  async function status() {
-    let data;
-    try { data = await get('/api/status'); } catch { return; }
+  function status(data) {
     const rows = new Map($$('.units li').map(li => [li.dataset.unit, li]));
     const list = $('.units');
     [...data.squadrons].sort((a, b) => (a.state === 'invite') - (b.state === 'invite') || b.points - a.points).forEach((s, i) => {
@@ -275,12 +272,7 @@
       li.style.order = i;
     });
     list.classList.toggle('ranked', data.squadrons.length > 0);
-    const wave = $('#wave');
-    wave.hidden = false;
-    wave.classList.toggle('open', data.recruiting.open);
-    wave.textContent = data.recruiting.open ? (data.recruiting.name || 'A wave') + ' is open now' : 'Applications are closed right now';
   }
-
   let running = false;
   async function loop() {
     if (running) return;
@@ -296,6 +288,6 @@
   size();
   requestAnimationFrame(draw);
   loop();
-  status();
-  setInterval(status, 60000);
+  document.addEventListener('spear:status', e => status(e.detail));
+  if (Spear.status) status(Spear.status);
 })();

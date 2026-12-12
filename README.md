@@ -221,6 +221,7 @@ nginx, `/etc/nginx/sites-available/spearhead`:
 
 ```nginx
 server {
+    listen 80;
     server_name spearhead.community www.spearhead.community;
     location / {
         proxy_pass http://127.0.0.1:3005;
@@ -247,6 +248,10 @@ spearhead.community, www.spearhead.community {
     reverse_proxy 127.0.0.1:3005
 }
 ```
+
+**c) News on the site.** The News page reads the announcements channel (`Site.NewsChannel` in `src/config.js`).
+For posts written by people (not the bot), turn on **Message Content Intent**: Discord Developer Portal → your app →
+**Bot** → Privileged Gateway Intents. Without it those posts show up empty and are left out.
 
 Check it: `https://spearhead.community` shows the site and `https://spearhead.community/api/live` shows the live data.
 The live map, the player count and the squadron numbers only appear once game servers are checking in.

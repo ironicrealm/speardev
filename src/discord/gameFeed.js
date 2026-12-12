@@ -257,6 +257,9 @@ function createGameFeed(ctx) {
 				slot: text(body.slot, 30),
 				cause: text(body.cause, 40),
 				map: where.map,
+				// the character's name (older games only sent the username), from the last snapshot if missing
+				character: text(body.character, 60) || characters.get(robloxId)?.data?.lastName || null,
+				squadron: text(body.squadron, 40) || characters.squadronOf(robloxId),
 			});
 			if (operation) {
 				await refreshLog(operation.id);

@@ -507,6 +507,9 @@ function open(file) {
 	// what became of them: Wreck (still out there), Recovered (tags brought home), MIA
 	addColumn(db, "kia", "remains TEXT");
 	addColumn(db, "kia", "remains_by TEXT");
+	// for the website's memorial: who they were in game, and their squadron
+	addColumn(db, "kia", "character TEXT");
+	addColumn(db, "kia", "squadron TEXT");
 	return db;
 }
 

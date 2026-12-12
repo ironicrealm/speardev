@@ -18,6 +18,7 @@ const { EPHEMERAL, isStaff, giveRole, dm, log } = require("./discord/helpers");
 const { createGameFeed } = require("./discord/gameFeed");
 const { createServer } = require("./web/server");
 const { createPublic } = require("./web/public");
+const { createNews } = require("./web/news");
 const ticketManager = require("./discord/ticketManager");
 const bans = require("./discord/bans");
 const { Bans } = require("./services/bans");
@@ -105,6 +106,7 @@ const ctx = {
 	staffEvents: new StaffEvents(db),
 };
 ctx.frontline = createFrontline(ctx);
+ctx.news = createNews(ctx);
 ctx.boards = createBoards(ctx);
 
 // When an accepted player gets into the Roblox group
@@ -243,6 +245,9 @@ client.once(Events.ClientReady, async () => {
 	if (config.Channels.Frontline) {
 		ctx.frontline.start();
 	}
+
+	// news and devlogs for the website
+	ctx.news.start();
 
 	// Game connection (deaths, alerts, events, last seen)
 	if (!config.Game.Secret) {

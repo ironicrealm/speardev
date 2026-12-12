@@ -50,10 +50,10 @@ class Operations {
 		this.db.prepare(`UPDATE operations SET ${allowed[column]} = ? WHERE id = ?`).run(messageId, id);
 	}
 
-	addKia({ operationId, robloxId, robloxName, slot, cause, map }) {
+	addKia({ operationId, robloxId, robloxName, slot, cause, map, character, squadron }) {
 		const result = this.db
-			.prepare("INSERT INTO kia (operation_id, roblox_id, roblox_name, slot, cause, map, at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-			.run(operationId ?? null, robloxId, robloxName, slot ?? null, cause ?? null, map ?? null, now());
+			.prepare("INSERT INTO kia (operation_id, roblox_id, roblox_name, slot, cause, map, at, character, squadron) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+			.run(operationId ?? null, robloxId, robloxName, slot ?? null, cause ?? null, map ?? null, now(), character ?? null, squadron ?? null);
 		return this.getKia(result.lastInsertRowid);
 	}
 

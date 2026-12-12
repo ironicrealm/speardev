@@ -7,6 +7,9 @@ const path = require("node:path");
 const database = require("../src/core/database");
 const { Maps } = require("../src/services/maps");
 const { Waves } = require("../src/services/waves");
+const { Operations } = require("../src/services/operations");
+const { Characters } = require("../src/services/characters");
+const { postOf } = require("../src/web/news");
 const { createFrontline } = require("../src/discord/frontline");
 const { createPublic, shortId } = require("../src/web/public");
 const { createServer } = require("../src/web/server");
@@ -19,6 +22,9 @@ function setup() {
 		db,
 		maps,
 		waves,
+		ops: new Operations(db),
+		characters: new Characters(db),
+		news: { list: () => [{ id: "1", text: "Devlog 4" }] },
 		operations: { active: () => null },
 		client: { channels: { fetch: async () => ({ send: async () => ({ id: "1" }), messages: { fetch: async () => ({ edit: async () => {} }) } }) } },
 		staffApps: { isOpen: () => true },
@@ -92,4 +98,55 @@ test("the web server serves the site, the api and nothing outside the site folde
 	} finally {
 		server.close();
 	}
+});
+
+test("the memorial shows character names, never restored deaths or ids", () => {
+	const { ctx, api } = setup();
+	const op = ctx.ops.start({ jobId: "j", placeId: 7, map: "Eastern Front", header: "Hold the ridge", message: "m", handler: "x", players: 9 }).operation;
+	ctx.ops.addKia({ operationId: op.id, robloxId: 11, robloxName: "user11", character: "Shin Nouzen", squadron: "Vanguard", cause: "Juggernaut lost", map: "Eastern Front" });
+	ctx.ops.addKia({ operationId: op.id, robloxId: 12, robloxName: "user12", cause: "on foot" });
+	ctx.ops.restore(12);
+	const wall = api.memorial();
+	assert.equal(wall.total, 1);
+	assert.equal(wall.fallen[0].name, "Shin Nouzen");
+	assert.equal(wall.fallen[0].squadron, "Vanguard");
+	assert.ok(!JSON.stringify(wall).includes("user11"));
+	assert.ok(!JSON.stringify(wall).includes(":11"));
+
+	const report = api.operations().operations[0];
+	assert.equal(report.header, "Hold the ridge");
+	assert.deepEqual(report.fallen.map((f) => f.name), ["Shin Nouzen"]);
+	assert.equal(report.live, true);
+});
+
+test("a squadron page has its roster by rank and its fallen", () => {
+	const { ctx, api } = setup();
+	const save = (id, name, squadRank) => ctx.characters.save({ userId: id, username: "u" + id, name, alive: true, squadron: "Sabre", squadRank, class: "Medic" });
+	save(1, "Kurena Kukumila", "Private");
+	save(2, "Theoto Rikka", "Captain");
+	save(3, "Anju Emma", "Vice-Captain");
+	ctx.ops.addKia({ robloxId: 9, robloxName: "u9", character: "Daiya Irma", squadron: "Sabre" });
+	const sabre = api.squadron("sabre");
+	assert.deepEqual(sabre.roster.map((r) => r.rank), ["Captain", "Vice-Captain", "Private"]);
+	assert.equal(sabre.color, "#e05555");
+	assert.equal(sabre.lost[0].name, "Daiya Irma");
+	assert.equal(sabre.fallen, 1);
+	assert.ok(!JSON.stringify(sabre).includes("u1"));
+	assert.equal(api.squadron("Nope"), null);
+	assert.equal(api.squadrons().squadrons.length, 14);
+	assert.equal(api.news().posts[0].text, "Devlog 4");
+});
+
+test("news posts keep text, images and embeds from Discord", () => {
+	const post = postOf({
+		id: "5",
+		createdTimestamp: 1000,
+		member: { displayName: "Ironic" },
+		content: "**Devlog** out now",
+		attachments: new Map([["a", { url: "https://cdn/x.png", contentType: "image/png" }], ["b", { url: "https://cdn/y.zip", contentType: "application/zip" }]]),
+		embeds: [{ title: "Patch", description: "Fixes" }],
+	});
+	assert.equal(post.author, "Ironic");
+	assert.deepEqual(post.images, ["https://cdn/x.png"]);
+	assert.equal(post.embeds[0].title, "Patch");
 });

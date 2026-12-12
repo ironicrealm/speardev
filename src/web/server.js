@@ -103,18 +103,27 @@ function createServer({ secret, handlers, api = null, siteDir = null, log = cons
 			const route = request.url.split("?")[0];
 			const fresh = { "Cache-Control": "no-store" };
 			try {
-				if (route === "/api/live") {
-					reply(200, api.live(), fresh);
+				// lists that change all the time; a little caching for the rest
+				const lists = { "/api/live": "live", "/api/status": "status" };
+				const cached = { "/api/memorial": "memorial", "/api/squadrons": "squadrons", "/api/operations": "operations", "/api/news": "news" };
+				if (lists[route]) {
+					reply(200, api[lists[route]](), fresh);
 					return;
 				}
-				if (route === "/api/status") {
-					reply(200, api.status(), fresh);
+				if (cached[route]) {
+					reply(200, api[cached[route]](), { "Cache-Control": "public, max-age=30" });
 					return;
 				}
 				const map = route.match(/^\/api\/map\/(\d+)$/);
 				if (map) {
 					const found = api.map(Number(map[1]));
 					reply(found ? 200 : 404, found ?? { ok: false }, { "Cache-Control": "public, max-age=60" });
+					return;
+				}
+				const squad = route.match(/^\/api\/squadron\/([A-Za-z]{2,20})$/);
+				if (squad) {
+					const found = api.squadron(squad[1]);
+					reply(found ? 200 : 404, found ?? { ok: false }, { "Cache-Control": "public, max-age=30" });
 					return;
 				}
 			} catch (error) {

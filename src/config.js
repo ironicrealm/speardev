@@ -191,6 +191,13 @@ module.exports = {
 		},
 	},
 
+	// The website (spearhead.community): news comes from the announcements channel
+	Site: {
+		NewsChannel: "1572353353520910346",
+		NewsCount: 30,
+		NewsMinutes: 5,
+	},
+
 	// Patreon tiers, lowest first. Patreon's Discord integration gives the roles; the game reads them.
 	// Talents: free talent hands given once per life. Group: accepted into the Roblox group automatically.
 	// TestPlace: may join the test place.
