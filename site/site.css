@@ -373,8 +373,7 @@ code{font:.92em var(--mono);background:#ffffff14;padding:.1em .35em}
 
 .page-head{animation:dawn .8s ease-out both}
 
-/* the in-game photo between the world and the squadrons */
-.band{position:relative;overflow:hidden;border-top:1px solid var(--line);background:var(--ink)}
-.band img{width:100%;height:clamp(300px,40vw,760px);object-fit:cover;object-position:50% 55%}
-.band:after{content:"";position:absolute;inset:0;background:linear-gradient(var(--ink),transparent 18%,transparent 62%,#100f10e6)}
-.band p{position:absolute;left:7vw;bottom:clamp(20px,3vw,56px);z-index:1;margin:0;font:400 clamp(34px,4.4vw,96px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.008em;text-shadow:0 2px 18px #000a}
+/* the in-game photo between the world and the squadrons: fades into both */
+.band{background:linear-gradient(var(--ink),#181515)}
+.band img{width:100%;height:clamp(300px,40vw,760px);object-fit:cover;object-position:50% 55%;mask-image:linear-gradient(transparent,#000 26%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 26%,#000 70%,transparent)}
+.band+#squadrons{border-top:0}
