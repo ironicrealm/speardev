@@ -395,6 +395,29 @@ function open(file) {
 
 		CREATE INDEX IF NOT EXISTS staff_apps_user ON staff_apps (discord_id, status);
 
+		-- lore team applications. status: draft -> pending -> interview -> approved / denied
+		CREATE TABLE IF NOT EXISTS lore_apps (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			discord_id TEXT NOT NULL,
+			roblox_id INTEGER,
+			roblox_name TEXT,
+			answers TEXT NOT NULL DEFAULT '{}',
+			page INTEGER NOT NULL DEFAULT 0,
+			status TEXT NOT NULL DEFAULT 'draft',
+			reviewer_id TEXT,
+			interviewer_id TEXT,
+			reason TEXT,
+			review_message_id TEXT,
+			interview_message_id TEXT,
+			called_at INTEGER,
+			created_at INTEGER NOT NULL,
+			submitted_at INTEGER,
+			interview_at INTEGER,
+			decided_at INTEGER
+		);
+
+		CREATE INDEX IF NOT EXISTS lore_apps_user ON lore_apps (discord_id, status);
+
 		-- staff points: every gain and spend (amount is negative for spends)
 		CREATE TABLE IF NOT EXISTS staff_points (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,

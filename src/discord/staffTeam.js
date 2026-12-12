@@ -84,7 +84,53 @@ function rolesFor(guild, record) {
 			}
 		}
 	}
+	// the lore team role, added here; only taking lore away (setLore, removal) takes it off
+	if (record?.lore === 1) {
+		for (const id of loreRoleIds()) {
+			if (guild.roles.cache.has(id)) {
+				want.add(id);
+			}
+		}
+	}
 	return { want, all };
+}
+
+function loreRoleIds() {
+	return Object.values(config.Lore.Roles).filter(Boolean);
+}
+
+// on the lore team: lore commands on the team list, or the Lore Team role in this server
+function isLore(ctx, member) {
+	if (!member) {
+		return false;
+	}
+	const id = member.id ?? member.user?.id;
+	if (ctx.staff.active(id)?.lore === 1) {
+		return true;
+	}
+	const roles = member.roles?.cache;
+	return Boolean(roles && loreRoleIds().some((roleId) => roles.has(roleId)));
+}
+
+// the Lore Team role in every server, on or off
+async function setLoreRoles(ctx, discordId, on) {
+	for (const guild of ctx.client.guilds.cache.values()) {
+		const here = loreRoleIds().filter((id) => guild.roles.cache.has(id));
+		if (here.length === 0) {
+			continue;
+		}
+		const member = await guild.members.fetch(discordId).catch(() => null);
+		if (!member) {
+			continue;
+		}
+		const change = here.filter((id) => member.roles.cache.has(id) !== on);
+		if (change.length === 0) {
+			continue;
+		}
+		await (on ? member.roles.add(change, "Lore team") : member.roles.remove(change, "Lore team")).catch((error) =>
+			console.warn(`[Staff] Lore roles for ${discordId} in ${guild.name}: ${error.message}`)
+		);
+	}
 }
 
 async function syncRoles(ctx, discordId) {
@@ -196,6 +242,7 @@ async function setRank(ctx, discordId, rank, byId) {
 async function setLore(ctx, discordId, on, byId) {
 	const record = ctx.staff.setLore(discordId, on);
 	pushGame(ctx, discordId);
+	await setLoreRoles(ctx, discordId, on && record?.status === "active");
 	await logTo(ctx.client, [config.Channels.AdminLogs, config.Channels.Log], `📜 <@${discordId}> ${on ? "now has" : "no longer has"} lore commands (by <@${byId}>)`);
 	return record;
 }
@@ -206,6 +253,7 @@ async function removeMember(ctx, discordId, byId, reason) {
 		return null;
 	}
 	await syncRoles(ctx, discordId);
+	await setLoreRoles(ctx, discordId, false);
 	pushGame(ctx, discordId);
 	// out of the staff server too
 	const guild = ctx.client.guilds.cache.get(S.Server);
@@ -429,6 +477,8 @@ function start(ctx) {
 
 module.exports = {
 	rankOf,
+	isLore,
+	setLoreRoles,
 	staffNicknameFor,
 	need,
 	above,

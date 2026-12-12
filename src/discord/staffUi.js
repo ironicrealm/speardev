@@ -25,18 +25,31 @@ function button(id, label, style = ButtonStyle.Secondary) {
 
 // ---- applications
 
-function applyPanel(open) {
+// staff and lore team applications share one panel
+function applyPanel(open, loreOpen = false) {
 	const embed = new EmbedBuilder()
 		.setColor(config.Colors.Staff)
-		.setTitle("Spearhead — Staff Applications")
+		.setTitle("Spearhead — Staff & Lore Team Applications")
 		.setDescription(
 			[
-				"Staff host events, look after players and keep the game fair.",
-				"You need a linked Roblox account. The form has two pages.",
+				"**Staff** host events, look after players and keep the game fair.",
+				"**The lore team** writes Spearhead's story with us. That form is longer and more personal, and ends with an interview in voice.",
+				"You need a linked Roblox account for either.",
 			].join("\n")
 		)
-		.addFields({ name: "Status", value: open ? "🟢 Open" : "🔴 Closed" });
-	return { embeds: [embed], components: [row(button("sapp:start", "Apply for Staff", ButtonStyle.Primary).setDisabled(!open))] };
+		.addFields(
+			{ name: "Staff", value: open ? "🟢 Open" : "🔴 Closed", inline: true },
+			{ name: "Lore team", value: loreOpen ? "🟢 Open" : "🔴 Closed", inline: true }
+		);
+	return {
+		embeds: [embed],
+		components: [
+			row(
+				button("sapp:start", "Apply for Staff", ButtonStyle.Primary).setDisabled(!open),
+				button("lapp:start", "Apply for Lore Team", ButtonStyle.Primary).setDisabled(!loreOpen)
+			),
+		],
+	};
 }
 
 function appModal(page, appId = null) {

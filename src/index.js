@@ -32,6 +32,7 @@ const { Callsigns } = require("./services/callsigns");
 const { Eyes } = require("./services/eyes");
 const { Staff } = require("./services/staff");
 const { StaffApps } = require("./services/staffApps");
+const { LoreApps } = require("./services/loreApps");
 const { StaffPoints } = require("./services/staffPoints");
 const { StaffEvents } = require("./services/staffEvents");
 const staffEvents = require("./discord/staffEvents");
@@ -98,6 +99,7 @@ const ctx = {
 	eyes: new Eyes(db),
 	staff: new Staff(db, { warningDays: config.Staff.WarningDays, maxWarnings: config.Staff.MaxWarnings, trialDays: config.Staff.TrialDays }),
 	staffApps: new StaffApps(db, { cooldownDays: config.Staff.ApplyCooldownDays }),
+	loreApps: new LoreApps(db, { cooldownDays: config.Lore.ApplyCooldownDays, pages: config.LoreQuestions.length }),
 	points: new StaffPoints(db),
 	staffEvents: new StaffEvents(db),
 };

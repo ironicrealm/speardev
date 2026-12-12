@@ -124,6 +124,41 @@ module.exports = {
 		],
 	],
 
+	// The lore team: they apply here, get interviewed in voice, and join the staff team as Admins
+	// with lore commands. Candidate: the role while they wait for their interview.
+	Lore: {
+		Rank: 3,
+		Candidate: "1581398700083904582",
+		// Lore Team role in each server
+		Roles: { StaffServer: "1581106044057157853", Main: "1572780612069097483", Squadron: "1581398180812165270" },
+		ApplyCooldownDays: 14,
+	},
+
+	// Lore team application form, three pages of five (labels at most 45 characters)
+	LoreQuestions: [
+		[
+			{ Id: "about", Label: "Tell us about yourself, outside of Roblox", Style: "Paragraph", Max: 1200 },
+			{ Id: "day", Label: "Your day to day: school, work, hobbies?", Style: "Paragraph", Max: 800 },
+			{ Id: "cares", Label: "What's something you care a lot about?", Style: "Paragraph", Max: 800 },
+			{ Id: "wrong", Label: "What do people get wrong about you at first?", Style: "Paragraph", Max: 800 },
+			{ Id: "timezone", Label: "Timezone, and when you're usually around", Style: "Short", Max: 150 },
+		],
+		[
+			{ Id: "story", Label: "A story, show or game that stuck with you", Style: "Paragraph", Max: 1000, Placeholder: "What it was, and why it stuck" },
+			{ Id: "disagree", Label: "Someone disagrees with your idea. What then?", Style: "Paragraph", Max: 800 },
+			{ Id: "proud", Label: "Something you made that you're proud of", Style: "Paragraph", Max: 800 },
+			{ Id: "want", Label: "What do you want from being on the lore team?", Style: "Paragraph", Max: 800 },
+			{ Id: "extra", Label: "Anything else we should know about you?", Style: "Paragraph", Max: 800, Optional: true },
+		],
+		[
+			{ Id: "found", Label: "How did you find 86? How far have you got?", Style: "Paragraph", Max: 600, Placeholder: "Light novel, anime, manga: how far in each" },
+			{ Id: "favourite", Label: "A favourite character or moment, and why", Style: "Paragraph", Max: 1000 },
+			{ Id: "detail", Label: "An 86 detail most players don't know", Style: "Paragraph", Max: 800 },
+			{ Id: "pitch", Label: "Pitch a short event for Spearhead's story", Style: "Paragraph", Max: 1200, Placeholder: "A few lines: what happens, who's in it, how it ends" },
+			{ Id: "writing", Label: "Any writing, roleplay or worldbuilding?", Style: "Paragraph", Max: 800, Optional: true },
+		],
+	],
+
 	// Roles that follow each character in game (by id, in whichever server has them)
 	AutoRoles: {
 		Everyone: "1577131663748763789", // Company Personnel
